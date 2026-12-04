@@ -7,7 +7,7 @@ A free and open-source digital audio workstation, written in Rust.
 [![CI](https://img.shields.io/github/actions/workflow/status/MarcsDEVs/ChaoticMango-Studio/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/MarcsDEVs/ChaoticMango-Studio/actions/workflows/ci.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square)](LICENSE)
 [![Rust 2024 edition](https://img.shields.io/badge/rust-2024_edition-e57324?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Platform: Windows | Linux | macOS](https://img.shields.io/badge/platform-Windows_%7C_Linux_%7C_macOS-0078d4?style=flat-square)](https://github.com/MarcsDEVs/ChaoticMango-Studio)
+[![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows_%7C_Linux-0078d4?style=flat-square)](https://github.com/MarcsDEVs/ChaoticMango-Studio)
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-ffe066?style=flat-square)](https://github.com/MarcsDEVs/ChaoticMango-Studio)
 
 ---
@@ -113,7 +113,7 @@ Chaotic Mango Studio (Cargo workspace)
 ### Plugin Hosting (os-host)
 - **Format-neutral**: CLAP, VST3, VST2 behind a single `os_host::Library` / `os_host::Plugin` trait
 - **Crash isolation**: Plugins run in separate processes on Windows; Linux uses direct loading with guard
-- **Editor embedding**: Native X11/Wayland/macOS/Windows editor windows, dockable/detachable
+- **Editor embedding**: Native X11/Wayland/Windows editor windows, dockable/detachable
 - **Parameter automation**: Full support for 13 FL curve shapes, per-parameter modulation
 
 ### Built-in Plugins (38 instruments + 27 effects = 65+)
@@ -159,8 +159,8 @@ Each is a **separate Cargo crate** producing **VST3 + CLAP** bundles, also linke
 | **Note input** | 🚧 | Mouse, keyboard, MIDI, touch; step edit, loop record |
 | **MIDI sync** | ✅ | Link any param; MIDI clock in/out, external clock |
 | **Undo** | 🚧 | Whole-project history; not yet for plugin editor changes |
-| **Audio drivers** | 🚧 | WASAPI/ASIO (Win), ALSA/PipeWire/JACK (Linux), CoreAudio (macOS); no JACK yet |
-| **Platforms** | 🚧 | Win10/11, Linux X11/Wayland, macOS 11+ |
+| **Audio drivers** | 🚧 | WASAPI/ASIO (Win), ALSA/PipeWire/JACK (Linux); no JACK yet |
+| **Platforms** | 🚧 | Win10/11, Linux X11/Wayland |
 | **Themes** | 🚧 | Lemon/Citrus skins, 25 built-in themes, `.flstheme` import, live picker |
 | **Audio recording** | 🚧 | One-click into playlist/editor; Tesla records mixer slot |
 | **Audio editing** | ✅ | Tesla = Edison equivalent: markers, regions, destructive edits |
@@ -191,10 +191,6 @@ cargo run -p os-app --release
 # Install: cargo install --path crates/os-app
 ```
 
-### macOS
-```bash
-xcode-select --install
-cargo run -p os-app --release
 # Install app: cargo run -p bundle-app -- --install
 ```
 
