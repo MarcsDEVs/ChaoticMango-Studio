@@ -58,6 +58,7 @@ mango-lb302 = { path = "../../plugins/mango-lb302", features = ["linked"] }
 mango-vibed = { path = "../../plugins/mango-vibed", features = ["linked"] }
 # Native distortion/echo/dynamics/reverb engines inspired by LYNX SHARE.
 mango-lynx-fx = { path = "../../plugins/mango-lynx-fx", features = ["linked"] }
+mango-facet-eq = { path = "../../plugins/mango-facet-eq", features = ["linked"] }
 # Native chiptune instrument inspired by LMMS Nes/Sid/FreeBoy.
 mango-chip = { path = "../../plugins/mango-chip", features = ["linked"] }
 # Native additive organ inspired by LMMS Organic.

@@ -1,0 +1,15 @@
+[package]
+name = "os-libmxml"
+description = "Mini-XML (mxml) compiled from source, vendored with Chaotic Mango"
+version = "0.1.0"
+edition = "2024"
+license = "LGPL-2.1-or-later"
+
+[lib]
+name = "os_libmxml"
+crate-type = ["staticlib", "rlib"]
+
+[build-dependencies]
+cc = "1.0"
+
+[dependencies]

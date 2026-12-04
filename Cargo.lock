@@ -2617,6 +2617,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mango-facet-eq"
+version = "0.6.1"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+ "os-ui",
+]
+
+[[package]]
 name = "mango-flex"
 version = "0.6.1"
 dependencies = [
@@ -3653,6 +3662,7 @@ dependencies = [
  "mango-chip",
  "mango-dashboard",
  "mango-directwave",
+ "mango-facet-eq",
  "mango-flex",
  "mango-lb302",
  "mango-lmms-fx",
