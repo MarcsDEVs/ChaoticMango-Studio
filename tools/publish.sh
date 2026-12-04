@@ -76,16 +76,26 @@ if [ "$tag" -eq 1 ]; then
     echo "publish: tagged chaotic-$stamp"
 fi
 
-# Verify the remote, not just the local branch.
+# Verify the remote, not just the local branch. Read the blobs into variables: piping a
+# large blob into `grep -q` closes the pipe early and `set -o pipefail` would report a
+# false failure (git show gets SIGPIPE after grep finds the match).
 git fetch --no-tags "$remote" "$target" >/dev/null
-if ! git show FETCH_HEAD:README.md | grep -Fq "Frankenstein"; then
-    echo "publish: ERROR — the remote README is not the Chaotic Mango README" >&2
-    exit 1
-fi
-if ! git show FETCH_HEAD:LICENSE | grep -Fq "GNU AFFERO GENERAL PUBLIC LICENSE"; then
-    echo "publish: ERROR — the remote LICENSE is not AGPL-3.0" >&2
-    exit 1
-fi
+remote_readme="$(git show FETCH_HEAD:README.md 2>/dev/null || true)"
+remote_license="$(git show FETCH_HEAD:LICENSE 2>/dev/null || true)"
+case "$remote_readme" in
+    *Frankenstein*) ;;
+    *)
+        echo "publish: ERROR — the remote README is not the Chaotic Mango README" >&2
+        exit 1
+        ;;
+esac
+case "$remote_license" in
+    *"GNU AFFERO GENERAL PUBLIC LICENSE"*) ;;
+    *)
+        echo "publish: ERROR — the remote LICENSE is not AGPL-3.0" >&2
+        exit 1
+        ;;
+esac
 
 echo "publish: verified $remote/$target = $local_tip"
 echo "publish: https://github.com/MarcsDEVs/ChaoticMango-Studio"

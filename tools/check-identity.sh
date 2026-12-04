@@ -48,10 +48,14 @@ if git rev-parse --verify HEAD >/dev/null 2>&1; then
     for spec in "README.md:Frankenstein" "NOTICE:Chaotic Mango Studio"; do
         file="${spec%%:*}"
         needle="${spec#*:}"
-        if ! git show "HEAD:$file" 2>/dev/null | grep -Fq "$needle"; then
-            echo "identity: HEAD:$file does not contain $needle" >&2
-            fail=1
-        fi
+        blob="$(git show "HEAD:$file" 2>/dev/null || true)"
+        case "$blob" in
+            *"$needle"*) ;;
+            *)
+                echo "identity: HEAD:$file does not contain $needle" >&2
+                fail=1
+                ;;
+        esac
     done
 fi
 
