@@ -136,9 +136,11 @@ frame. What the host does for Vital specifically:
 - **Scale.** X11 frames share the main window's scale when the app has an X11 owner; a native
   Wayland main window uses the X server's scale because the compositor scales XWayland surfaces.
 
-**Moving the window.** Ctrl+left-drag anywhere in the editor moves the plugin frame, so a Vital
-window whose title bar is above the screen can still be recovered. Ctrl+Alt+Arrows nudge it and
-Ctrl+Alt+M snaps it into the work area.
+**Moving and sizing the window.** Ctrl+left-drag anywhere in the editor moves the plugin frame, so
+a Vital window whose title bar is above the screen can still be recovered. Ctrl+Alt+Arrows nudge
+it and Ctrl+Alt+M snaps it into the work area. A resizable editor opens at most at 75% of the
+monitor's work area, so Vital's 1400x820 default no longer covers a small screen; drag the frame
+edges or use maximize/restore for another size.
 
 Known limitations: the VST3 editor is an X11 window (no native Wayland embedding), the frame is
 not scrollable, and an editor whose minimum size is larger than the monitor will still overflow.

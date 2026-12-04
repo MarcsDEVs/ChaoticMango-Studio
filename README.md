@@ -227,6 +227,8 @@ tools/build-mango-spectral-vst3.sh
 - **Ctrl + left-drag** anywhere in a plugin editor moves the window, even when its title bar is off-screen.
 - **Ctrl + Alt + Arrows** nudges the active plugin window (24 px; add Shift for 4 px).
 - **Ctrl + Alt + M** snaps it fully back into the current monitor's work area.
+- Large resizable editors (Vital/Mango Spectral) open at most at **75% of the monitor's work area**;
+  drag the frame edges or maximize/restore to choose another size.
 
 ### Tests
 ```bash

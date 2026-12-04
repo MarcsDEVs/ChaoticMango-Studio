@@ -241,6 +241,9 @@ pub enum FrameEvent {
     /// A detached window moved to a monitor with another DPI: the app redraws it at this scale (spec: ui/ui-scaling.md §3).
     #[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
     Dpi(f32),
+    /// The user finished dragging a resizable frame edge: the editor size they asked for (logical px).
+    /// A plugin with no `resize_editor` uses it to reopen at a matching UI zoom.
+    ResizeDone(f32, f32),
     /// A greyed-out control was clicked: the app says it is not available yet.
     NotAvailable(&'static str),
     /// A file was dropped on the frame (from the desktop): a preset loads, a sample goes to a sampler (spec:
@@ -1408,6 +1411,11 @@ impl State {
     /// The left button was released at (x, y): an armed title-bar button acts if the mouse is still over it, then
     /// everything a release ends ends (`release`).
     fn left_up(&mut self, x: f32, y: f32) -> Reply {
+        if let Some(sized) = self.sizing {
+            self.events
+                .push(FrameEvent::ResizeDone(sized.asked.0 as f32, sized.asked.1 as f32));
+            os_clap::wake();
+        }
         let armed = self.armed.take();
         let over = armed.is_some() && part_at(self, x, y) == armed;
         self.release();

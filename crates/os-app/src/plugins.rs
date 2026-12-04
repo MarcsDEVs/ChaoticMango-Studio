@@ -71,6 +71,13 @@ pub struct Hosted {
     /// When its open window opened (`Plugins::opens`): the limit on open editors closes the earliest first.
     #[cfg(plugin_windows)]
     opened: u64,
+    /// The UI zoom this window was opened at: 1.0 is native. Used by plugins that do not implement
+    /// `resize_editor`, by reopening the editor at a smaller/larger scale.
+    #[cfg(plugin_windows)]
+    pub zoom: f32,
+    /// The editor size at zoom 1.0 (logical px), used to choose a zoom when the frame is resized.
+    #[cfg(plugin_windows)]
+    pub native_editor: (f32, f32),
 }
 
 /// A Windows plugin's editor joining its window on a thread of its own (`os_host::Plugin::begin_editor`): its Wine side
@@ -189,6 +196,10 @@ impl Hosted {
             detached: false,
             #[cfg(plugin_windows)]
             placed: None,
+            #[cfg(plugin_windows)]
+            zoom: 1.0,
+            #[cfg(plugin_windows)]
+            native_editor: (0.0, 0.0),
             #[cfg(plugin_windows)]
             opening: None,
             #[cfg(plugin_windows)]
@@ -1748,6 +1759,8 @@ impl Plugins {
         if h.link.is_none() {
             fit_resizable(&w, &h.plugin, size, k);
         }
+        h.native_editor = (size.0 as f32 / k, size.1 as f32 / k);
+        h.zoom = 1.0;
         // The frame was created at the provisional 560x437 position. Now that the real editor size
         // is known, keep the frame on the monitor's work area (Vital's 1400x820 editor otherwise
         // starts centred as a 560x437 window and hangs off the screen).
@@ -2097,6 +2110,38 @@ impl Plugins {
                         }
                         FrameEvent::Note(k, v, on) => Request::Note(row, k, v, on),
                         FrameEvent::NotAvailable(name) => Request::NotAvailable(name),
+                        FrameEvent::ResizeDone(ew, eh) => {
+                            // A plugin without `resize_editor` still gets a resizable window: reopen its
+                            // editor at the UI zoom that matches the size the user dragged to.
+                            if h.link.is_none() {
+                                if let Ok(mut p) = h.plugin.lock() {
+                                    if !p.can_resize_editor()
+                                        && h.native_editor.0 > 1.0
+                                        && h.native_editor.1 > 1.0
+                                    {
+                                        let zoom = (ew / h.native_editor.0)
+                                            .min(eh / h.native_editor.1)
+                                            .clamp(0.5, 2.0);
+                                        if (zoom - h.zoom).abs() > 0.03 {
+                                            p.close_editor();
+                                            // `zoom` is relative to the window's DPI: reopen at DPI * zoom.
+                                            if let Ok(size) =
+                                                p.open_editor(w.area(), w.scale() * zoom)
+                                            {
+                                                h.zoom = zoom;
+                                                let k = w.scale();
+                                                w.set_editor_size((
+                                                    size.0 as f32 / k,
+                                                    size.1 as f32 / k,
+                                                ));
+                                                w.move_into_work_area();
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            continue;
+                        }
                         FrameEvent::Dpi(k) => {
                             // A Main GUI scaling percentage replaces the monitor's scale (spec: ui/ui-scaling.md §1).
                             #[cfg(any(windows, target_os = "macos"))]
@@ -2197,6 +2242,10 @@ fn start_plugin(
     }
 }
 
+/// Resizable editors open at most this fraction of the monitor's work area: Vital's 1400x820 default
+/// is almost a whole small screen, and the user asked for a smaller default window.
+const EDITOR_ROOM_FRACTION: f32 = 0.75;
+
 /// Lets the user resize window `w` when its freshly opened editor (`size` in device px at `scale`) can be resized by the
 /// host (CLAP `gui.can_resize`, VST 3 `IPlugView::canResize`), and on Linux shrinks an editor whose window would not fit
 /// the monitor's work area to fit it. An editor that cannot be resized is left as it is.
@@ -2215,14 +2264,19 @@ fn fit_resizable(
     // into a 560x437 area and most of its controls never reach the screen.
     let editor = (size.0 as f32 / scale, size.1 as f32 / scale);
     w.set_editor_size(editor);
+    // Every plugin window can be resized: plugins that support `resize_editor` scale themselves;
+    // the others are reopened at a matching UI zoom when the drag ends (`ResizeDone`).
+    w.set_resizable(Some(crate::plugin_window::MIN_EDITOR));
     if can {
-        w.set_resizable(Some(crate::plugin_window::MIN_EDITOR));
         #[cfg(target_os = "linux")]
         {
-            if let Some((ew, eh)) = w
-                .work_size()
-                .and_then(|room| crate::plugin_window::fit_in(editor, w.chrome(), room))
-            {
+            if let Some((ew, eh)) = w.work_size().and_then(|(rw, rh)| {
+                crate::plugin_window::fit_in(
+                    editor,
+                    w.chrome(),
+                    (rw * EDITOR_ROOM_FRACTION, rh * EDITOR_ROOM_FRACTION),
+                )
+            }) {
                 let px = |v: f32| (v * scale).round().max(1.0) as u32;
                 if let Ok(mut p) = plugin.lock() {
                     // Follow the size the editor actually accepted at once, instead of waiting for
