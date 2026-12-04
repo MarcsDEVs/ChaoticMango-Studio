@@ -26,7 +26,7 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 | **LYNX SHARE** | Distructor, Echo Suite, Dynamics Suite, Reverb effect families | AGPL-3.0 |
 | **Vital** (mtytel) | Real VST3 editor/skin as **Mango Spectral** | GPL-3.0 |
 | **JL Studio** / **ML Studio** | Samplers, synths, effects, EQ/reverb supersets | GPL-3.0 |
-| **honeydew** (daijro) | Android scaffolding, gradle, NativeActivity | GPL-3.0 |
+| **JL Studio** / **ML Studio** | Samplers, synths, effects, EQ/reverb supersets | GPL-3.0 |
 
 **No proprietary code, assets, or presets are copied.** Everything is a clean-room reimplementation — the behavior was studied, the DSP was rewritten from scratch in Rust, and the UIs were drawn from scratch using the native `os_ui` canvas toolkit. The only exception is **Mango Spectral**, which uses the **real Vital VST3 editor/skin** built from the GPLv3 source, rebranded to avoid trademark issues.
 
@@ -58,10 +58,6 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 - **Lemon Upstream / Local / ML-Local / ML-Phoenix**:
   - Base samplers, slicers, synths, effects, vocoders, controllers.
 
-### Android & Mobile
-- **honeydew** ([daijro/honeydew](https://github.com/daijro/honeydew), GPL-3.0):
-  - Android scaffolding: gradle, NativeActivity, APK build flow.
-
 ### Research / Study (Not Redistributed)
 - **NES-VST** (Matt Montag): Proprietary Windows VST2 DLL — studied for clean-room NES reimplementation (`docs/integration/NES_SYNTH_INTEGRATION.md`).
 - **Magical8bitPlug2** (Yokemura/YMCK, GPL-3.0): Planned VST3 integration as-is.
@@ -76,13 +72,11 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 
 ### Visual Identity
 - **Artig3nce** — Mango Studio name, logo, mango-with-equalizer icon
-- **apikun** — Android port, build/release automation
 - **Cuprum / Barlow fonts** (SIL OFL) — Interface typefaces
 - **Tabler Icons** (MIT) — UI icons
 
 ---
 
-**Maintained by [MarcsDEVs](https://github.com/MarcsDEVs)**. The original Mango Studio work, Android port, and visual identity remain credited above. All upstream copyright lines and SPDX identifiers stay in every file their authors wrote.
 
 ---
 
@@ -113,7 +107,6 @@ Chaotic Mango Studio (Cargo workspace)
 ├── os-render       → Offline rendering
 ├── os-play         → Playback
 ├── os-native       → Native plugin loading
-├── os-android      → Android port
 └── os-theme        → Colour palette, skins, theme files
 ```
 
@@ -167,7 +160,7 @@ Each is a **separate Cargo crate** producing **VST3 + CLAP** bundles, also linke
 | **MIDI sync** | ✅ | Link any param; MIDI clock in/out, external clock |
 | **Undo** | 🚧 | Whole-project history; not yet for plugin editor changes |
 | **Audio drivers** | 🚧 | WASAPI/ASIO (Win), ALSA/PipeWire/JACK (Linux), CoreAudio (macOS); no JACK yet |
-| **Platforms** | 🚧 | Win10/11, Linux X11/Wayland, macOS 11+; Android 8+ arm64 |
+| **Platforms** | 🚧 | Win10/11, Linux X11/Wayland, macOS 11+ |
 | **Themes** | 🚧 | Lemon/Citrus skins, 25 built-in themes, `.flstheme` import, live picker |
 | **Audio recording** | 🚧 | One-click into playlist/editor; Tesla records mixer slot |
 | **Audio editing** | ✅ | Tesla = Edison equivalent: markers, regions, destructive edits |
@@ -205,16 +198,6 @@ cargo run -p os-app --release
 # Install app: cargo run -p bundle-app -- --install
 ```
 
-### Android
-```bash
-rustup target add aarch64-linux-android
-tools/android-dist.sh          # → Mango-Studio-android-arm64.apk
-```
-
-### Build Mango Spectral (Vital VST3)
-```bash
-# Requires: Vital source at ../third_party/vital (GPLv3)
-tools/build-mango-spectral-vst3.sh
 # Installs ~/.vst3/Mango Spectral.vst3
 ```
 

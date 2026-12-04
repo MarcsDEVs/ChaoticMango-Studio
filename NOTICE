@@ -112,12 +112,6 @@ Ported samplers, synths, and effects keep their original copyright lines and
 source notices. The exact-duplicate policy and reuse notes are in
 `docs/integration/PLUGIN_REUSE_STUDY.md`.
 
-Android
--------
-
-Android scaffolding follows **honeydew** (daijro/honeydew, GPL-3.0): gradle,
-NativeActivity, APK build flow. Credited in THIRD-PARTY-NOTICES.txt.
-
 Trademarks
 ----------
 
@@ -129,6 +123,6 @@ authors.
 ---
 
 Maintained by [MarcsDEVs](https://github.com/MarcsDEVs). The original Mango
-Studio work, Android port, and visual identity remain credited in README.md.
+Studio work and visual identity remain credited in README.md.
 All upstream copyright lines and SPDX identifiers stay in every file their
 authors wrote.
