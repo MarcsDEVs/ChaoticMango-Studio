@@ -486,7 +486,15 @@ impl Window {
             .iter()
             .map(|(id, _, _)| {
                 let n = self.vals().norm(id);
-                let text = self.vals().text(id);
+                // Pitch keeps its "st" unit; the other macros are 0..1 and the host's default
+                // text exposed all the float digits ("0.037037015"). Two decimals is enough.
+                let text = if *id == "pitch" {
+                    self.vals().text(id)
+                } else {
+                    let v = self.vals().plain(id);
+                    let s = format!("{v:.2}");
+                    s.trim_end_matches('0').trim_end_matches('.').to_string()
+                };
                 (n, text)
             })
             .collect();
