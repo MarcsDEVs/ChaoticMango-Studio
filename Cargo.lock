@@ -524,10 +524,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72f5acc6cb2ba439de613abc23857ec3d78374d8ed5ac84e9d11336e87da8649"
 
 [[package]]
-name = "bundle-app"
-version = "0.6.1"
-
-[[package]]
 name = "bundle-plugins"
 version = "0.6.1"
 
@@ -3587,14 +3583,6 @@ checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
 dependencies = [
  "futures-core",
  "pin-project-lite",
-]
-
-[[package]]
-name = "os-android"
-version = "0.6.1"
-dependencies = [
- "android-activity",
- "os-app",
 ]
 
 [[package]]
