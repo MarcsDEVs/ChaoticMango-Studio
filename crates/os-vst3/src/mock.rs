@@ -17,9 +17,9 @@ use std::sync::{Arc, Mutex};
 
 use vst3_sys as vst3_com;
 use vst3_sys::base::{
-    kInvalidArgument, kNoInterface, kNotImplemented, kResultFalse, kResultOk, tresult, FIDString,
-    IBStream, IPluginBase, IPluginFactory, IPluginFactory2, IUnknown, PClassInfo, PClassInfo2,
-    PFactoryInfo, TBool,
+    FIDString, IBStream, IPluginBase, IPluginFactory, IPluginFactory2, IUnknown, PClassInfo,
+    PClassInfo2, PFactoryInfo, TBool, kInvalidArgument, kNoInterface, kNotImplemented,
+    kResultFalse, kResultOk, tresult,
 };
 use vst3_sys::utils::SharedVstPtr;
 use vst3_sys::vst::{
@@ -28,7 +28,7 @@ use vst3_sys::vst::{
     IMessage, IParamValueQueue, IParameterChanges, IoMode, MediaType, ParameterInfo, ProcessData,
     ProcessSetup, RoutingInfo, SpeakerArrangement, TChar,
 };
-use vst3_sys::{c_void, ComInterface, VstPtr, IID, VST3};
+use vst3_sys::{ComInterface, IID, VST3, VstPtr, c_void};
 
 use crate::context_menu::IComponentHandler3;
 
@@ -415,11 +415,7 @@ impl IAudioProcessor for Component {
     ) -> tresult {
         let ok = num_ins == 1 && num_outs == 1 && unsafe { *inputs == 3 && *outputs == 3 };
         self.probe.log(format!("comp.set_bus_arrangements {ok}"));
-        if ok {
-            kResultOk
-        } else {
-            kResultFalse
-        }
+        if ok { kResultOk } else { kResultFalse }
     }
 
     unsafe fn get_bus_arrangement(

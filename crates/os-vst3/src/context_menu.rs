@@ -12,15 +12,15 @@
 #![allow(semicolon_in_expressions_from_non_local_macros)]
 
 use std::cell::RefCell;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use vst3_sys as vst3_com;
-use vst3_sys::base::{kInvalidArgument, kResultFalse, kResultOk, tresult, IUnknown};
+use vst3_sys::base::{IUnknown, kInvalidArgument, kResultFalse, kResultOk, tresult};
 use vst3_sys::vst::{IContextMenu, IContextMenuItem, IContextMenuTarget, String128};
-use vst3_sys::{c_void, com_interface, VstPtr, VST3};
+use vst3_sys::{VST3, VstPtr, c_void, com_interface};
 
-use crate::host::{from_utf16, write_str128, Com, Handler, Shared};
+use crate::host::{Com, Handler, Shared, from_utf16, write_str128};
 
 /// `IComponentHandler3` as documented: `createContextMenu` takes a pointer to the parameter id, null when the click
 /// was not on a parameter (the binding has the id by value).

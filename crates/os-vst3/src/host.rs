@@ -19,7 +19,7 @@ use std::sync::{Arc, Mutex};
 
 use vst3_sys as vst3_com;
 use vst3_sys::base::{
-    kInvalidArgument, kNoInterface, kResultFalse, kResultOk, tresult, FIDString, IBStream, IUnknown,
+    FIDString, IBStream, IUnknown, kInvalidArgument, kNoInterface, kResultFalse, kResultOk, tresult,
 };
 #[cfg(target_os = "linux")]
 use vst3_sys::gui::linux::{FileDescriptor, IEventHandler, IRunLoop, ITimerHandler, TimerInterval};
@@ -29,7 +29,7 @@ use vst3_sys::vst::{
     Event, IAttributeList, IComponentHandler, IEventList, IHostApplication, IMessage,
     IParamValueQueue, IParameterChanges,
 };
-use vst3_sys::{c_void, ComInterface, IID, VST3};
+use vst3_sys::{ComInterface, IID, VST3, c_void};
 
 use crate::context_menu::IComponentHandler3;
 

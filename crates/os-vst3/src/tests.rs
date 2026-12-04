@@ -646,7 +646,7 @@ fn hosts_a_plugin_from_env() {
 /// A plug-in whose edit controller is a class of its own, the layout of most VST 3 plug-ins (`mock.rs`).
 mod separate {
     use super::*;
-    use crate::mock::{self, Probe, EXTRA, GAIN, MODE, PEAK};
+    use crate::mock::{self, EXTRA, GAIN, MODE, PEAK, Probe};
     use os_engine::{HostedEffect, Instrument};
     use os_host::ParamEvent::{Begin, End, Value};
     use os_host::Plugin as _;
@@ -1035,7 +1035,7 @@ mod separate {
         use super::*;
         use crate::mock::MenuTarget;
         use os_host::{Menu, MenuItem};
-        use vst3_sys::base::{kInvalidArgument, kResultFalse, IUnknown};
+        use vst3_sys::base::{IUnknown, kInvalidArgument, kResultFalse};
         use vst3_sys::vst::{IContextMenu, IContextMenuItem, IContextMenuTarget};
 
         // Item flags.

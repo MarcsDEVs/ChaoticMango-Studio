@@ -17,19 +17,19 @@ pub mod preset;
 
 use std::ffi::c_char;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Instant;
 
-pub use os_host::{set_waker, wake, Descriptor};
+pub use os_host::{Descriptor, set_waker, wake};
 
 use host::{
-    from_utf16, null_shared, null_static, Com, EventList, Frame, Handler, HostApp, ParamChanges,
-    Shared, Stream,
+    Com, EventList, Frame, Handler, HostApp, ParamChanges, Shared, Stream, from_utf16, null_shared,
+    null_static,
 };
 use vst3_sys::base::{
-    kResultOk, kResultTrue, IPluginBase, IPluginFactory, IPluginFactory2, IPluginFactory3,
-    PClassInfo, PClassInfo2, PClassInfoW, PFactoryInfo,
+    IPluginBase, IPluginFactory, IPluginFactory2, IPluginFactory3, PClassInfo, PClassInfo2,
+    PClassInfoW, PFactoryInfo, kResultOk, kResultTrue,
 };
 use vst3_sys::gui::{IPlugView, IPlugViewContentScaleSupport, ViewRect};
 use vst3_sys::utils::SharedVstPtr;
@@ -39,7 +39,7 @@ use vst3_sys::vst::{
     NoteExpressionValueEvent, NoteOffEvent, NoteOnEvent, ParameterInfo, ProcessContext,
     ProcessData, ProcessSetup, UnitInfo,
 };
-use vst3_sys::{c_void, ComInterface, VstPtr, IID};
+use vst3_sys::{ComInterface, IID, VstPtr, c_void};
 
 /// Largest block handed to a plug-in; longer host blocks are split.
 const MAX_FRAMES: u32 = 4096;
@@ -1207,6 +1207,14 @@ impl Plugin {
     /// content scaling there), so their sizes are turned into pixels at `scale` here.
     pub fn open_editor(&mut self, parent: *mut c_void, scale: f32) -> Result<(u32, u32), String> {
         let view = self.prepare_view(scale)?;
+        // Ask for the editor's preferred size before it is attached to the provisional host area.
+        // JUCE (Vital) can resize itself to the parent on attach, so the post-attach getSize may
+        // report the 560x437 provisional area instead of the real 1400x820 editor.
+        let mut pref = ViewRect::default();
+        let preferred = (unsafe { view.get_size(&mut pref) } == kResultOk
+            && pref.right > pref.left
+            && pref.bottom > pref.top)
+            .then_some((pref.right - pref.left, pref.bottom - pref.top));
         unsafe {
             if view.attached(parent, PLATFORM_TYPE.as_ptr()) != kResultOk {
                 view.set_frame(std::ptr::null_mut());
@@ -1221,7 +1229,7 @@ impl Plugin {
                 unsafe { s.set_scale_factor(scale) };
             }
         }
-        Ok(self.take_view(view))
+        Ok(self.take_view(view, preferred))
     }
 
     /// [`Plugin::open_editor`] in two halves (`os_host::Plugin::begin_editor`): the editor made and given its frame and
@@ -1243,7 +1251,7 @@ impl Plugin {
             .take()
             .filter(|_| pending.attached)
             .ok_or("the plug-in refused the editor window")?;
-        Ok(self.take_view(view))
+        Ok(self.take_view(view, None))
     }
 
     /// A new editor for the window, its frame and content scale set, not yet in a window (the open one closes first).
@@ -1275,31 +1283,23 @@ impl Plugin {
         }
     }
 
-    /// An editor that joined its window becomes the open one; its size in pixels.
-    fn take_view(&mut self, view: VstPtr<dyn IPlugView>) -> (u32, u32) {
+    /// An editor that joined its window becomes the open one; its size in pixels. Prefer the
+    /// size `resizeView` reported during attach, then the pre-attach preferred size, then the
+    /// post-attach `getSize`, and only then a provisional 640x480. A 0x0 view must never collapse
+    /// the host frame.
+    fn take_view(
+        &mut self,
+        view: VstPtr<dyn IPlugView>,
+        preferred: Option<(i32, i32)>,
+    ) -> (u32, u32) {
+        let reported = self.shared.size.lock().ok().and_then(|mut s| s.take());
         let mut r = ViewRect::default();
-        let got = unsafe { view.get_size(&mut r) } == kResultOk
-            && r.right > r.left
-            && r.bottom > r.top;
-        // A view that cannot report a size yet must not collapse the frame to 0x0. Keep the size
-        // `resizeView` may already have supplied, or a sensible provisional one.
-        let fallback = if got {
-            None
-        } else {
-            self.shared.size.lock().ok().and_then(|s| *s)
-        };
+        let post =
+            (unsafe { view.get_size(&mut r) } == kResultOk && r.right > r.left && r.bottom > r.top)
+                .then_some((r.right - r.left, r.bottom - r.top));
         self.view = Some(view);
         self.editor = true;
-        if got {
-            if let Ok(mut s) = self.shared.size.lock() {
-                *s = None;
-            }
-        }
-        let (w, h) = if got {
-            (r.right - r.left, r.bottom - r.top)
-        } else {
-            fallback.unwrap_or((640, 480))
-        };
+        let (w, h) = reported.or(preferred).or(post).unwrap_or((640, 480));
         self.to_px(w, h)
     }
 
@@ -1782,11 +1782,7 @@ impl os_host::Plugin for Plugin {
     }
 
     fn latency(&self) -> u32 {
-        if self.rate == 0 {
-            0
-        } else {
-            self.latency
-        }
+        if self.rate == 0 { 0 } else { self.latency }
     }
 
     fn param_count(&self) -> usize {
