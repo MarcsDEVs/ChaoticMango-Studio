@@ -143,7 +143,11 @@ NES-VST 1.2 is a proprietary Windows VST2 DLL (native reimplementation required)
 
 ## LYNX plugin triage
 
-The separate-vs-unified decision for LYNX SHARE's 205 built-ins is queued in `LYNX_PLUGIN_TRIAGE.md`. All 25 `#g-synth` generators stay separate by default; effects are compared by engine, functions and presets.
+The separate-vs-unified decision for LYNX SHARE's built-ins is **done**: see `LYNX_PLUGIN_MATRIX.md`
+(138 engine rows). LYNX originals stay separate; FL-native engines already covered by a Mango plugin
+stay canonical because the engine, functions and preset format differ. The method is in
+`LYNX_PLUGIN_TRIAGE.md`. The AGPL-3.0 LYNX plugin pack is the optional external path for Tier 3/4
+auditioning; it is not a core dependency.
 
 ## Project compatibility
 

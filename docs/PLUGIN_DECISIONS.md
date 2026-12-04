@@ -193,3 +193,25 @@ The full classification is in `LMMS_LYNX_INTEGRATION.md`. Summary:
 
 No LMMS or LYNX source code, artwork or presets are copied into these plugins; they are clean-room
 behaviour ports. The AGPL-3.0-or-later combined-work policy is unchanged.
+
+## LYNX SHARE triage — completed first pass (2026-12-04)
+
+The full per-engine matrix is in `LYNX_PLUGIN_MATRIX.md`. Summary:
+
+- **138 engine rows classified** (95 FL-native engines + 43 LYNX originals), before expanding the
+  205 built-in wrappers into individual FL plugin names.
+- **73 FL-native engines keep the Mango plugin**; LYNX's engine is bit-exact but has a different
+  engine, parameter map and state format, so merging would break the variety/preset rule.
+- **13 FL-native gaps become separate Mango plugins**: Wave Traveller, Multiband Delay, Blood
+  Overdrive, Spreader, Hardcore, Pitch Shifter, EQUO, Low Lifter, Transporter, Emphasizer, Squeeze,
+  Effector, Convolver.
+- **33 LYNX original effects become separate plugins** (Ridge Strip, Facet EQ, Apex Limiter, Crest
+  Compressor, Hush De-esser, Echoform, Spiral Echo, Nebula, Halo, Timeprism, Chimefield, the
+  channel strips, etc.).
+- **6 LYNX synth engines are hosted/ported later**; 4 unbuilt FL-synth exports are skipped because
+  Mango already covers the family.
+- **Best ten to import first**: LYNX Tune, Facet EQ, Apex Limiter, Crest Compressor, Hush De-esser,
+  Ridge Strip, Echoform, Spiral Echo, Nebula, Convolver.
+- The optional LYNX plugin pack (44 exports: 11 VST3, 28 CLAP-only, 5 unbuilt) is AGPL-3.0 and may
+  be used as an external bundle for Tier 3/4 evaluation. It is not a core dependency and is not
+  redistributed in this repository.

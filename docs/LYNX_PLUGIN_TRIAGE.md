@@ -1,7 +1,9 @@
-# LYNX SHARE Plugin Triage — Queued Study
+# LYNX SHARE Plugin Triage — Study
 
 Date: 2026-12-04
-Status: **queued**, not implemented.
+Status: **first complete pass done** — see `LYNX_PLUGIN_MATRIX.md` for the per-engine decisions and
+the import shortlist. Implementation of Tier 1/Tier 2 engines is queued; this document remains the
+method and policy reference.
 Catalog: <https://lynx-share.com/instruments-and-effects/>
 Local references: `research/lynx-latest/docs/PLUGINS.md`, `PLUGINS-PACK.md`, `PLUGIN_EXPORT.md`,
 `PLUGIN_FALLBACK.md`.
@@ -16,7 +18,12 @@ Policy remains: variety first. Two plugins are unified only when they are identi
 share the same engine, the same functions **and** the same preset format/contents. Similar names or
 similar oscillators are not enough.
 
-## LYNX catalog shape (205 built-ins, 0.1.32)
+## LYNX catalog shape (205 built-in wrappers, not 205 engines — 0.1.32)
+
+The current source has 95 FL-native engine rows (36 generators + 59 effects), 43 LYNX original
+engine rows, and a 44-entry plugin pack. The old "205" count includes every FL plugin wrapper,
+controller, meter, routing module and visual tool. `LYNX_PLUGIN_MATRIX.md` classifies the engines;
+tools and routing are app features.
 
 | Group | Count | Notes |
 |---|---|---|
@@ -146,20 +153,30 @@ the LYNX plugin pack can be hosted, and whether a port already exists in Mango/L
 
 ## Deliverable
 
-A `docs/LYNX_PLUGIN_MATRIX.md` table with one row per LYNX plugin:
+`docs/LYNX_PLUGIN_MATRIX.md` — completed first pass. It contains one row per LYNX engine with:
 
-| LYNX plugin | Category | Mango/Lemon/LMMS equivalent | Same engine? | Same functions? | Same presets? | Decision |
-|---|---|---|---|---|---|---|
+| LYNX plugin | Category | Mango/Lemon/LMMS equivalent | Same engine? | Same functions? | Same presets? | Decision | Priority |
+|---|---|---|---|---|---|---|---|
 
-Decisions: `separate`, `separate + shared DSP`, `host LYNX pack`, `unify with X` (only when all
-three compatibility boxes are true), or `app feature, not a plugin`.
+Decisions: `Keep Mango`, `Import separate`, `Shared DSP`, `Host pack`, `App feature`, `Skip`.
+The matrix also sets the import order (Tier 1–4) and the shortlist of the ten best engines to
+import first.
 
-## Queue entry
+## Result summary
 
-Add to `docs/STATUS.md`:
+- **Keep Mango** for 73 FL-native engine rows already covered by a Mango plugin (plus 2 covered by
+  the LYNX Tune/Apex Limiter import, 5 app features and 1 placeholder).
+- **Import separate** for 33 LYNX original effects and 13 FL-native gaps (Wave Traveller,
+  Multiband Delay, Blood Overdrive, Spreader, Hardcore, Pitch Shifter, EQUO, Low Lifter, Transporter,
+  Emphasizer, Squeeze, Effector, Convolver).
+- **Host / port later** for 6 LYNX synth/instrument engines; 4 unbuilt FL-synth exports are skipped
+  because Mango already covers the family.
+- **Host the AGPL pack** as an optional external CLAP/VST3 bundle for Tier 3/4 evaluation; the core
+  stays offline and self-contained.
+- **Top ten to import first**: LYNX Tune, Facet EQ, Apex Limiter, Crest Compressor, Hush De-esser,
+  Ridge Strip, Echoform, Spiral Echo, Nebula, Convolver.
 
-> **LYNX plugin triage (queued, after the UI/split work)** — inventory all 205 LYNX built-ins and
-> decide separate vs unified. All 25 `#g-synth` generators stay separate by default. Effects are
-> compared by engine/functions/presets, especially the FL-native recreations. Deliverable:
-> `docs/LYNX_PLUGIN_MATRIX.md`; import strategy per entry (host the LYNX pack, port the engine, or
-> share DSP).
+## Queue entry — completed
+
+The original queue item in `docs/STATUS.md` is now marked done; the implementation backlog is split
+into Tier 1 and Tier 2 engine ports.

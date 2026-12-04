@@ -26,7 +26,6 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 | **LYNX SHARE** | Distructor, Echo Suite, Dynamics Suite, Reverb effect families | AGPL-3.0 |
 | **Vital** (mtytel) | Real VST3 editor/skin as **Mango Spectral** | GPL-3.0 |
 | **JL Studio** / **ML Studio** | Samplers, synths, effects, EQ/reverb supersets | GPL-3.0 |
-| **JL Studio** / **ML Studio** | Samplers, synths, effects, EQ/reverb supersets | GPL-3.0 |
 
 **No proprietary code, assets, or presets are copied.** Everything is a clean-room reimplementation — the behavior was studied, the DSP was rewritten from scratch in Rust, and the UIs were drawn from scratch using the native `os_ui` canvas toolkit. The only exception is **Mango Spectral**, which uses the **real Vital VST3 editor/skin** built from the GPLv3 source, rebranded to avoid trademark issues.
 
@@ -88,26 +87,23 @@ Chaotic Mango Studio is a **Cargo workspace** of focused crates, sharing a commo
 Chaotic Mango Studio (Cargo workspace)
 ├── os-app          → The `mangostudio` binary (windows, editors, transport)
 ├── os-host         → Format-neutral plugin hosting (CLAP, VST3, VST2)
+├── os-clap         → CLAP plugin host
+├── os-vst3         → VST3 plugin host
+├── os-vst2         → VST2 plugin host (clean-room description, no Steinberg SDK)
 ├── os-plugkit      → Shared editor components for built-in plugins
+├── os-hostlink     → Host link protocol between app and its plugins
 ├── os-engine       → Audio engine: sampler, mixer, routing, effects, envelopes, automation
 ├── os-dsp          → DSP building blocks: level curve, pan split, gain glides, mixer matrix, EQ
 ├── os-ui           → CPU canvas, text rendering, shared widget kit
 ├── os-theme        → Colour palette, skins (Lemon, Citrus), theme files, HSL adjustment
 ├── os-flp          → Lossless .flp event-stream reader/writer and model mapping
 ├── os-model        → Project data model, free of I/O
-├── os-host         → Format-neutral plugin hosting (CLAP, VST3, VST2)
-├── os-clap         → CLAP plugin host
-├── os-vst3         → VST3 plugin host
-├── os-vst2         → VST2 plugin host (clean-room description, no Steinberg SDK)
-├── os-hostlink     → Host link protocol between app and its plugins
-├── os-plugkit      → Shared editor components for built-in plugins
 ├── os-paths        → Settings, themes, presets locations per platform
 ├── os-smf          → Standard MIDI file read/write
 ├── os-bench        → Benchmarks
 ├── os-render       → Offline rendering
 ├── os-play         → Playback
-├── os-native       → Native plugin loading
-└── os-theme        → Colour palette, skins, theme files
+└── os-native       → Native plugin loading
 ```
 
 ### Plugin Hosting (os-host)
@@ -229,7 +225,9 @@ Tracked on [Lemon Studio Discord](https://discord.gg/yC2uCuGs3M) (original proje
 
 ### Project Compatibility
 - ⬜ LYNX SHARE project opening (`.lynx`, `.flp`, `.als`, `.dawproject`, `.flm`, `.band`, `.blx`, tracker)
-- ⬜ LYNX plugin triage (205 built-ins → separate/unified decision)
+- ✅ LYNX plugin triage — 138 engine rows classified in `docs/LYNX_PLUGIN_MATRIX.md`
+- 📋 Cross-DAW import backlog — Lemon/ML/JL/LMMS/LYNX ranked in `docs/IMPORT_BACKLOG.md`
+- 🚧 LYNX Tier 1 imports — LYNX Tune, Facet EQ, Apex Limiter, Crest Compressor, Hush De-esser, Ridge Strip, Echoform, Spiral Echo, Nebula, Convolver
 - ⬜ NES-VST clean-room reimplementation
 - ⬜ Magical8bitPlug2 VST3 integration
 

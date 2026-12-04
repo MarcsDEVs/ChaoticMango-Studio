@@ -50,12 +50,19 @@ Updated 2026-12-03 (late)
 - **Native UI policy** — each plugin follows its own standard layout; LMMS derivatives stay
   separate for variety and are not merged. Merge only identical plugins or plugins with the same
   engine, functions and preset format/contents. See `UI_NATIVE.md` and `PLUGIN_REUSE_STUDY.md`.
+- **LYNX plugin triage** — completed first pass in `LYNX_PLUGIN_MATRIX.md`: 138 engine rows
+  classified (95 FL-native + 43 LYNX originals). 73 FL-native engines stay on the Mango plugin;
+  13 FL-native gaps and 33 LYNX originals are separate imports. Tier 1 shortlist: LYNX Tune,
+  Facet EQ, Apex Limiter, Crest Compressor, Hush De-esser, Ridge Strip, Echoform, Spiral Echo,
+  Nebula, Convolver. The AGPL LYNX pack (44 exports: 11 VST3, 28 CLAP-only, 5 unbuilt) is the
+  optional external path for Tier 3/4; it is not a core dependency.
 
 ## Left
 
 ### M3/M6 — plugin matrix
 - Port the remaining 23 missing plugins (`lemon-hall`, `lemon-tape`, `lemon-wave`, 20 ML plugins);
-  SoundFont, Drop, Smith and Chop are now ported.
+  SoundFont, Drop, Smith and Chop are now ported. Their order is consolidated with the LYNX imports
+  in `IMPORT_BACKLOG.md` (Tier 1 → Tier 2 → Tier 3 → Tier 4).
 - Port JL's parametric-EQ dynamics/spectral features and JL's reverb ducking/tempo/mid-side into
   the canonical plugins without collapsing the plugin entries (both confirmed supersets).
 - Diff the remaining seven Mango variant candidates.
@@ -80,12 +87,28 @@ Updated 2026-12-03 (late)
   clean-room native engine + original UI; also integrate Magical8bitPlug2 (GPL-3.0 JUCE VST3) as-is.
   Keep both separate from Mango NES/Game Boy/SID. Plan: `NES_SYNTH_INTEGRATION.md`.
 
-### LYNX plugin triage (queued, after the UI/split work)
+### LYNX imports (triage done; ports queued)
 
-- Inventory all 205 LYNX built-ins and decide separate vs unified. All 25 `#g-synth` generators
-  stay separate by default. Effects are compared by engine/functions/presets, especially the
-  FL-native recreations. Deliverable: `LYNX_PLUGIN_MATRIX.md`; import strategy per entry (host the
-  LYNX pack, port the engine, or share DSP). Plan: `LYNX_PLUGIN_TRIAGE.md`.
+Tier 1 — port first, each as its own plugin crate with a native editor and tests:
+
+- `mango-lynx-tune` — real-time vocal pitch correction (key/scale, formant, MIDI targets, live graph).
+- `mango-facet-eq` — 8-band dynamic EQ, zero/natural/linear phase.
+- `mango-apex-limiter` — true-peak mastering limiter with styles.
+- `mango-crest-compressor` — 11-style compressor with sidechain EQ and oversampling.
+- `mango-hush-deesser` — split-band/wideband de-esser.
+- `mango-ridge-strip` — console channel strip.
+- `mango-echoform` — 12-character multi-mode delay.
+- `mango-spiral-echo` — frequency-shifting echo.
+- `mango-nebula` — delay-reverb networks.
+- `mango-convolver` — IR convolution.
+
+Tier 2 — port after Tier 1: Halo (shimmer), Transporter (transient looper), Hardcore (guitar FX
+rack), Pitch Shifter, Timeprism (spectral freeze/delay), Sentry Gate, Aether (air/exciter), Ember
+Saturator (multiband saturation), Glow Leveler (optical), Multiband Delay. Full matrix:
+`LYNX_PLUGIN_MATRIX.md`; method: `LYNX_PLUGIN_TRIAGE.md`.
+
+Do not merge a LYNX FL-native engine into the matching Mango plugin: different engine, functions and
+preset format. Keep Mango canonical; use LYNX as an optional AGPL pack for Tier 3/4 auditioning.
 
 ### LYNX project compatibility (queued)
 
