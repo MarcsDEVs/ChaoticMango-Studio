@@ -36,33 +36,6 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 
 ## Credits & Sources — Complete Attribution
 
----
-
-## What Is Chaotic Mango Studio
-
-**Chaotic Mango Studio is a "Frankenstein" DAW** — a combination of multiple **clean-room derived projects** from the FL Studio ecosystem, merged into a single cohesive DAW written in Rust.
-
-This is **not a fork in the traditional sense**. It's a deliberate merging of independent clean-room reimplementations of FL Studio's plugins, engines, and workflows from multiple upstream projects:
-
-| Upstream Project | What Was Reimplemented | License |
-|------------------|------------------------|---------|
-| **Lemon Studio** (ItsAlphaNeon) | Core DAW, base plugins, FLP parser, audio engine | GPL-3.0 |
-| **LMMS** | BitInvader, LB302, Vibed, Organic, NES/Game Boy/SID, Stk Mallets, Monstro, Xpressive, 9 effect families | GPL-2.0-or-later |
-| **ZynAddSubFX** | Synth engine via C ABI, native Zyn-style editor | GPL-2.0-or-later |
-| **LYNX SHARE** | Distructor, Echo Suite, Dynamics Suite, Reverb effect families | AGPL-3.0 |
-| **Vital** (mtytel) | Real VST3 editor/skin as **Mango Spectral** | GPL-3.0 |
-| **JL Studio** / **ML Studio** | Samplers, synths, effects, EQ/reverb supersets | GPL-3.0 |
-| **honeydew** (daijro) | Android scaffolding, gradle, NativeActivity | GPL-3.0 |
-| **honeydew / daijro** | Android port scaffolding | GPL-3.0 |
-
-**No proprietary code, assets, or presets are copied.** Everything is a clean-room reimplementation — the behavior was studied, the DSP was rewritten from scratch in Rust, and the UIs were drawn from scratch using the native `os_ui` canvas toolkit. The only exception is **Mango Spectral**, which uses the **real Vital VST3 editor/skin** built from the GPLv3 source, rebranded to avoid trademark issues.
-
-> **Why "Chaotic Mango"?** Because it's a chaotic but deliberate fusion of many independent clean-room projects — a beautiful Frankenstein that somehow works.
-
----
-
-## Credits & Sources — Complete Attribution
-
 ### Core DAW & Base Plugins
 - **Lemon Studio** — Original DAW by [ItsAlphaNeon](https://github.com/ItsAlphaNeon/Lemon-Studio). The foundation: FLP parser (`os-flp`), audio engine (`os-engine`), UI toolkit (`os-ui`), plugin hosting (`os-host`, `os-clap`, `os-vst3`), project model (`os-model`). License: **GPL-3.0-or-later**.
 
