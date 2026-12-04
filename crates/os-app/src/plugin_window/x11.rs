@@ -193,6 +193,8 @@ fn conn() -> Result<Rc<Conn>, String> {
 struct Frame {
     conn: Rc<Conn>,
     win: xproto::Window,
+    /// Keycodes for Ctrl+Alt+Arrows / Ctrl+Alt+M (layout-aware, with PC fallbacks).
+    move_keys: MoveKeys,
     /// Docked: the position in the main window (physical px), kept here so clipping needs no round trip.
     pos: Cell<(i32, i32)>,
     /// The child window the plugin's editor goes into.
@@ -209,6 +211,37 @@ struct Frame {
     plain: Cell<bool>,
     /// A title-bar drag Hyprland carries out (`hyprland::Drag`).
     hypr_drag: RefCell<Option<super::hyprland::Drag>>,
+    /// Ctrl+left-drag anywhere in the editor: the pointer origin and the frame's top-left then.
+    moving: Cell<Option<MoveDrag>>,
+    /// The last button press started an editor move: `pump` must not replay it to the plugin.
+    swallow_press: Cell<bool>,
+}
+
+#[derive(Clone, Copy)]
+struct MoveDrag {
+    root: (i16, i16),
+    at: (i32, i32),
+}
+
+#[derive(Clone, Copy)]
+struct MoveKeys {
+    left: u8,
+    right: u8,
+    up: u8,
+    down: u8,
+    snap: u8,
+}
+
+impl MoveKeys {
+    fn pc() -> Self {
+        Self {
+            left: 113,
+            right: 114,
+            up: 111,
+            down: 116,
+            snap: 58,
+        }
+    }
 }
 
 /// A plugin window. Dropping it destroys the native window (close the plugin's editor first).
@@ -282,6 +315,7 @@ impl FrameWindow {
             | EventMask::STRUCTURE_NOTIFY
             | EventMask::ENTER_WINDOW;
         let canvas = Canvas::new(u32::from(px(w, k)), u32::from(px(h, k)), k)?;
+        let move_keys = move_keys(c);
         let made = (|| -> Result<(), Box<dyn std::error::Error>> {
             // No background: every expose is painted from the canvas.
             c.create_window(
@@ -429,6 +463,9 @@ impl FrameWindow {
             // Ctrl+Z, Ctrl+Alt+Z and Ctrl+Shift+Z in the plugin window come here first (`grab_undo_keys`), whichever of its
             // windows has the keyboard: the frame's or the editor's.
             grab_undo_keys(c, win)?;
+            // Ctrl+Alt+Arrows nudge the window (Shift for fine steps), Ctrl+Alt+M snaps it back
+            // into the work area. Useful when the title bar is off-screen on a small monitor.
+            grab_move_keys(c, win, move_keys)?;
             c.map_window(area)?;
             // The plugin parents its editor into `area` through its own connection: it must exist on the server first.
             c.flush()?;
@@ -442,6 +479,7 @@ impl FrameWindow {
         let f = Rc::new(Frame {
             conn: conn.clone(),
             win,
+            move_keys,
             pos: Cell::new(at),
             area,
             gc,
@@ -452,6 +490,8 @@ impl FrameWindow {
             last_press: Cell::new(None),
             plain: Cell::new(false),
             hypr_drag: RefCell::new(None),
+            moving: Cell::new(None),
+            swallow_press: Cell::new(false),
         });
         conn.frames.borrow_mut().insert(win, Rc::downgrade(&f));
         Ok(FrameWindow { f })
@@ -681,19 +721,7 @@ impl FrameWindow {
     /// provisional frame is centred at 560x437; a 1400x820 Vital editor would otherwise be
     /// mapped from that top-left and hang off the screen.
     pub fn move_into_work_area(&self) {
-        let (w, h) = self.f.state.borrow().size();
-        let k = self.f.scale.get();
-        let (pw, ph) = ((w * k).round() as i32, (h * k).round() as i32);
-        let at = self.f.top_left();
-        let center = (at.0 + pw / 2, at.1 + ph / 2);
-        let Some([x0, y0, x1, y1]) = work_area(&self.f.conn, center) else {
-            return;
-        };
-        let nx = at.0.min(x1 - pw).max(x0);
-        let ny = at.1.min(y1 - ph).max(y0);
-        if (nx, ny) != at {
-            self.f.place((nx, ny));
-        }
+        self.f.move_into_work_area();
     }
 
     /// Follows a new editor size (plugins may resize).
@@ -908,6 +936,92 @@ impl Frame {
         self.to_screen(0.0, 0.0)
     }
 
+    /// Moves the frame by a logical step, keeping it inside the monitor's work area. The title bar
+    /// does not have to be reachable: Ctrl+Alt+Arrows call this.
+    fn nudge(&self, dx: f32, dy: f32) {
+        let k = self.scale.get();
+        let (w, h) = self.state.borrow().size();
+        let (pw, ph) = ((w * k).round() as i32, (h * k).round() as i32);
+        let at = self.top_left();
+        let center = (at.0 + pw / 2, at.1 + ph / 2);
+        let Some([x0, y0, x1, y1]) = work_area(&self.conn, center) else {
+            return;
+        };
+        let nx = (at.0 + (dx * k).round() as i32).clamp(x0, (x1 - pw).max(x0));
+        let ny = (at.1 + (dy * k).round() as i32).clamp(y0, (y1 - ph).max(y0));
+        if (nx, ny) != at {
+            self.place((nx, ny));
+        }
+    }
+
+    /// Starts a Ctrl+left-drag anywhere in the editor: the pointer grab keeps motion and release
+    /// coming to the frame, so the plugin never sees the click. This is the same Control gesture
+    /// the rest of the app uses for fine work, so it feels integrated.
+    fn start_move(&self, root: (i16, i16)) {
+        self.moving.set(Some(MoveDrag {
+            root,
+            at: self.top_left(),
+        }));
+        self.clicked();
+        let _ = self.conn.c.grab_pointer(
+            false,
+            self.win,
+            EventMask::BUTTON_RELEASE | EventMask::POINTER_MOTION,
+            xproto::GrabMode::ASYNC,
+            xproto::GrabMode::ASYNC,
+            x11rb::NONE,
+            x11rb::NONE,
+            x11rb::CURRENT_TIME,
+        );
+        let _ = self.conn.c.flush();
+    }
+
+    /// Moves a dragged frame from its start point, clamped so it cannot be lost off-screen.
+    fn drag_to(&self, root: (i16, i16)) {
+        let Some(drag) = self.moving.get() else {
+            return;
+        };
+        let at = (
+            drag.at.0 + i32::from(root.0 - drag.root.0),
+            drag.at.1 + i32::from(root.1 - drag.root.1),
+        );
+        let (w, h) = self.state.borrow().size();
+        let k = self.scale.get();
+        let (pw, ph) = ((w * k).round() as i32, (h * k).round() as i32);
+        let center = (at.0 + pw / 2, at.1 + ph / 2);
+        let Some([x0, y0, x1, y1]) = work_area(&self.conn, center) else {
+            self.place(at);
+            return;
+        };
+        let nx = at.0.clamp(x0, (x1 - pw).max(x0));
+        let ny = at.1.clamp(y0, (y1 - ph).max(y0));
+        self.place((nx, ny));
+    }
+
+    /// Ends a Ctrl+left-drag and lets the pointer go.
+    fn end_move(&self) {
+        self.moving.set(None);
+        let _ = self.conn.c.ungrab_pointer(x11rb::CURRENT_TIME);
+        let _ = self.conn.c.flush();
+    }
+
+    /// Puts the frame fully inside the work area (Ctrl+Alt+M).
+    fn move_into_work_area(&self) {
+        let (w, h) = self.state.borrow().size();
+        let k = self.scale.get();
+        let (pw, ph) = ((w * k).round() as i32, (h * k).round() as i32);
+        let at = self.top_left();
+        let center = (at.0 + pw / 2, at.1 + ph / 2);
+        let Some([x0, y0, x1, y1]) = work_area(&self.conn, center) else {
+            return;
+        };
+        let nx = at.0.clamp(x0, (x1 - pw).max(x0));
+        let ny = at.1.clamp(y0, (y1 - ph).max(y0));
+        if (nx, ny) != at {
+            self.place((nx, ny));
+        }
+    }
+
     /// Moves the frame's top-left to screen point `at` (physical px); a docked frame is clipped again for the place.
     fn place(&self, at: (i32, i32)) {
         let c = &self.conn.c;
@@ -1076,14 +1190,29 @@ impl Frame {
         match e {
             Event::Expose(_) => self.dirty.set(true),
             // A click in the plugin's editor (the grab on the area; `pump` lets the editor have it).
-            Event::ButtonPress(e) if e.event == self.area => self.clicked(),
+            // Ctrl+left-drag starts a window move instead and is not replayed to the plugin.
+            Event::ButtonPress(e) if e.event == self.area => {
+                if e.detail == 1 && move_modifier(e.state) {
+                    self.swallow_press.set(true);
+                    self.start_move((e.root_x, e.root_y));
+                } else {
+                    self.clicked();
+                }
+            }
             // The pointer came into the frame: a docked frame has the main window's cursor (a child window without a cursor
             // of its own shows its parent's), which the main window cannot change while the pointer is here, as it gets
             // no motion. The app shows the arrow (`take_pointer_entered`).
             Event::EnterNotify(e) if e.event == self.win => POINTER_ENTERED.with(|p| p.set(true)),
             // An undo key in the plugin window (the key grab on the frame; the editor does not get it).
             Event::KeyPress(e) if e.event == self.win => {
-                if let Some((alt, shift)) = undo_key_of(e.state) {
+                if let Some((dx, dy)) = move_delta(e.detail, e.state, self.move_keys) {
+                    self.nudge(dx, dy);
+                } else if e.detail == self.move_keys.snap
+                    && e.state.contains(KeyButMask::CONTROL)
+                    && e.state.contains(KeyButMask::MOD1)
+                {
+                    self.move_into_work_area();
+                } else if let Some((alt, shift)) = undo_key_of(e.state) {
                     self.state
                         .borrow_mut()
                         .events
@@ -1125,6 +1254,9 @@ impl Frame {
                 };
                 self.reply(r, (e.root_x, e.root_y));
             }
+            Event::ButtonRelease(_) if self.moving.get().is_some() => {
+                self.end_move();
+            }
             Event::ButtonRelease(e) if e.detail == 1 => {
                 if let Some(mut d) = self.hypr_drag.borrow_mut().take() {
                     d.follow(true);
@@ -1134,6 +1266,9 @@ impl Frame {
                     .borrow_mut()
                     .left_up(f32::from(e.event_x) / k, f32::from(e.event_y) / k);
                 self.reply(r, (e.root_x, e.root_y));
+            }
+            Event::MotionNotify(e) if self.moving.get().is_some() => {
+                self.drag_to((e.root_x, e.root_y));
             }
             Event::MotionNotify(e) if self.state.borrow().moving.is_some() => {
                 let Some((cx, cy, wx, wy)) = self.state.borrow().moving else {
@@ -1591,6 +1726,101 @@ fn grab_undo_keys(
     Ok(grabs)
 }
 
+/// Control alone, the app's usual fine-work modifier, starts a window move in a plugin editor.
+fn move_modifier(state: KeyButMask) -> bool {
+    state.contains(KeyButMask::CONTROL)
+}
+
+/// Ctrl+Alt+Arrows (Shift for 4 px steps) and Ctrl+Alt+M to snap into the work area.
+fn move_delta(code: u8, state: KeyButMask, keys: MoveKeys) -> Option<(f32, f32)> {
+    let ctrl_alt = state.contains(KeyButMask::CONTROL) && state.contains(KeyButMask::MOD1);
+    if !ctrl_alt {
+        return None;
+    }
+    let step = if state.contains(KeyButMask::SHIFT) {
+        4.0
+    } else {
+        24.0
+    };
+    if code == keys.left {
+        Some((-step, 0.0))
+    } else if code == keys.right {
+        Some((step, 0.0))
+    } else if code == keys.up {
+        Some((0.0, -step))
+    } else if code == keys.down {
+        Some((0.0, step))
+    } else {
+        None
+    }
+}
+
+/// The keycodes for the move shortcuts, found on the current layout (PC fallbacks when the
+/// keyboard mapping is unavailable).
+fn move_keys(c: &RustConnection) -> MoveKeys {
+    let fallback = MoveKeys::pc();
+    MoveKeys {
+        left: keycode_of(c, 0xff51).unwrap_or(fallback.left),
+        up: keycode_of(c, 0xff52).unwrap_or(fallback.up),
+        right: keycode_of(c, 0xff53).unwrap_or(fallback.right),
+        down: keycode_of(c, 0xff54).unwrap_or(fallback.down),
+        snap: keycode_of(c, u32::from(b'm'))
+            .or_else(|| keycode_of(c, u32::from(b'M')))
+            .unwrap_or(fallback.snap),
+    }
+}
+
+/// The first keycode whose keysyms include `keysym` in any group.
+fn keycode_of(c: &RustConnection, keysym: u32) -> Option<u8> {
+    let setup = c.setup();
+    let (min, max) = (setup.min_keycode, setup.max_keycode);
+    let map = c
+        .get_keyboard_mapping(min, max - min + 1)
+        .ok()?
+        .reply()
+        .ok()?;
+    let per = usize::from(map.keysyms_per_keycode).max(1);
+    for (i, group) in map.keysyms.chunks(per).enumerate() {
+        if group.contains(&keysym) {
+            return u8::try_from(i).ok().map(|i| min + i);
+        }
+    }
+    None
+}
+
+/// Grabs the move shortcuts on `win` with `owner_events = false`: the event always reaches the
+/// frame, even when the plugin's editor child holds the keyboard.
+fn grab_move_keys(
+    c: &RustConnection,
+    win: xproto::Window,
+    keys: MoveKeys,
+) -> Result<Vec<x11rb::cookie::VoidCookie<'_, RustConnection>>, x11rb::errors::ConnectionError> {
+    let mut grabs = Vec::new();
+    for base in [
+        KeyButMask::CONTROL | KeyButMask::MOD1,
+        KeyButMask::CONTROL | KeyButMask::MOD1 | KeyButMask::SHIFT,
+    ] {
+        for locks in [
+            KeyButMask::default(),
+            KeyButMask::LOCK,
+            KeyButMask::MOD2,
+            KeyButMask::LOCK | KeyButMask::MOD2,
+        ] {
+            for key in [keys.left, keys.right, keys.up, keys.down, keys.snap] {
+                grabs.push(c.grab_key(
+                    false,
+                    win,
+                    xproto::ModMask::from((base | locks).bits()),
+                    key,
+                    xproto::GrabMode::ASYNC,
+                    xproto::GrabMode::ASYNC,
+                )?);
+            }
+        }
+    }
+    Ok(grabs)
+}
+
 /// The keycode of the Z key: the first key whose keysyms include z or Z in any group of the keymap (so a layout with
 /// Latin letters on a second group still finds it), else 52, where it is on a PC keyboard.
 fn z_keycode(c: &RustConnection) -> u8 {
@@ -1687,12 +1917,17 @@ pub fn pump() {
             Event::ButtonPress(b) => Some(b.time),
             _ => None,
         };
-        if let Some(f) = frame {
+        if let Some(f) = &frame {
             f.event(e);
         }
         if let Some(t) = replay {
-            let _ = conn.c.allow_events(xproto::Allow::REPLAY_POINTER, t);
-            let _ = conn.c.flush();
+            let swallow = frame
+                .as_ref()
+                .is_some_and(|f| f.swallow_press.replace(false));
+            if !swallow {
+                let _ = conn.c.allow_events(xproto::Allow::REPLAY_POINTER, t);
+                let _ = conn.c.flush();
+            }
         }
     }
 }
@@ -1873,7 +2108,8 @@ pub fn default_position(owner: isize, scale: f32) -> (i32, i32) {
 
 #[cfg(test)]
 mod tests {
-    use super::frame_scale;
+    use super::{MoveKeys, frame_scale, move_delta, move_modifier};
+    use x11rb::protocol::xproto::KeyButMask;
 
     #[test]
     fn x11_frames_share_the_host_scale() {
@@ -1881,6 +2117,30 @@ mod tests {
             assert_eq!(frame_scale(42, scale, 1.0), scale);
         }
         assert_eq!(frame_scale(0, 2.0, 1.25), 1.25);
+    }
+
+    #[test]
+    fn control_alone_starts_a_window_move() {
+        assert!(move_modifier(KeyButMask::CONTROL));
+        assert!(move_modifier(KeyButMask::CONTROL | KeyButMask::SHIFT));
+        assert!(!move_modifier(KeyButMask::SHIFT));
+        assert!(!move_modifier(KeyButMask::default()));
+    }
+
+    #[test]
+    fn move_shortcuts_are_ctrl_alt_arrows() {
+        let k = MoveKeys::pc();
+        let m = KeyButMask::CONTROL | KeyButMask::MOD1;
+        assert_eq!(move_delta(k.left, m, k), Some((-24.0, 0.0)));
+        assert_eq!(move_delta(k.right, m, k), Some((24.0, 0.0)));
+        assert_eq!(move_delta(k.up, m, k), Some((0.0, -24.0)));
+        assert_eq!(move_delta(k.down, m, k), Some((0.0, 24.0)));
+        assert_eq!(
+            move_delta(k.left, m | KeyButMask::SHIFT, k),
+            Some((-4.0, 0.0))
+        );
+        assert_eq!(move_delta(k.left, KeyButMask::CONTROL, k), None);
+        assert_eq!(move_delta(k.snap, m, k), None);
     }
 
     #[test]

@@ -223,6 +223,11 @@ tools/build-mango-spectral-vst3.sh
 # Installs ~/.vst3/Mango Spectral.vst3
 ```
 
+### Moving plugin windows
+- **Ctrl + left-drag** anywhere in a plugin editor moves the window, even when its title bar is off-screen.
+- **Ctrl + Alt + Arrows** nudges the active plugin window (24 px; add Shift for 4 px).
+- **Ctrl + Alt + M** snaps it fully back into the current monitor's work area.
+
 ### Tests
 ```bash
 cargo test --workspace          # Full suite (2481 passed, 0 failed, 66 ignored)

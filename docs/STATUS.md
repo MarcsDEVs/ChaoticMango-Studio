@@ -24,6 +24,10 @@ Updated 2026-12-04
   LOMM's title and tabs no longer overlap; DirectWave captions clear the buttons; BitInvader's dead
   SMOOTH button is gone; Sfxr says BLIP/SELECT; LB302's disabled wave slots no longer swallow
   clicks; LMMS FX SPARE knobs are inert.
+- **Plugin-window moving** — Ctrl+left-drag anywhere in a plugin editor moves the frame (the
+  pointer grab keeps the click away from the plugin); Ctrl+Alt+Arrows nudge it (Shift = 4 px) and
+  Ctrl+Alt+M snaps it into the monitor's work area. No Super key is involved, so Linux window
+  managers keep their Super shortcuts.
 - **VST3 editor compatibility (Vital/Mango Spectral)** — the host now applies the editor's real
   reported size before fitting (the previous 560x437 provisional frame could clip a 1400x820
   Vital editor), clamps the frame to the work area after the real size is known, applies content
