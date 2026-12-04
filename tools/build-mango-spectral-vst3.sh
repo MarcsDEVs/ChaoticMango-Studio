@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # This file is part of Lemon Studio: https://github.com/ItsAlphaNeon/Lemon-Studio
 
-# Build the real Vital VST3 as Mango Spectral, offline, and install it for Mango Studio.
+# Build the real Vital VST3 as Mango Spectral, offline, and install it for Chaotic Mango Studio.
 # The Vital source is a reference tree outside this repository:
 #   DAW/third_party/vital  (GPL-3.0, https://github.com/mtytel/vital)
 # The local patch removes the online auth/cloud links, changes the display name to
@@ -50,4 +50,4 @@ if [ -f "$module_dir/Vial.so" ]; then
     mv "$module_dir/Vial.so" "$module_dir/Mango Spectral.so"
 fi
 
-echo "Done. Restart Mango Studio; the plugin appears as 'Mango Spectral' (Mango Studio)."
+echo "Done. Restart Chaotic Mango Studio; the plugin appears as 'Mango Spectral' (manufacturer Mango Studio)."

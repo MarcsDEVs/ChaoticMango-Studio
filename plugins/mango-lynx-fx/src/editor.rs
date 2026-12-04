@@ -135,6 +135,10 @@ const TAB_W: f32 = 106.0;
 const TAB_H: f32 = 28.0;
 const TAB_GAP: f32 = 6.0;
 
+fn tab_rect(i: usize) -> Rect {
+    Rect::new(TAB_X + i as f32 * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H)
+}
+
 pub struct LynxEditor {
     params: Arc<LynxFxParams>,
     scale: AtomicU32,
@@ -186,6 +190,7 @@ impl Editor for LynxEditor {
                 context,
                 vals: None,
                 dragging: None,
+                pointer: (-1.0, -1.0),
                 dirty: true,
             }
             .run();
@@ -233,6 +238,7 @@ struct Window {
     context: Arc<dyn GuiContext>,
     vals: Option<Vals>,
     dragging: Option<Drag>,
+    pointer: (f32, f32),
     dirty: bool,
 }
 
@@ -242,9 +248,15 @@ impl Window {
             match input {
                 Input::Expose | Input::Tick => self.dirty = true,
                 Input::Down { x, y, btn, .. } => {
-                    self.down(x / self.scale, y / self.scale, btn == Button::Right)
+                    let (x, y) = (x / self.scale, y / self.scale);
+                    self.pointer = (x, y);
+                    self.down(x, y, btn == Button::Right)
                 }
-                Input::Move { y, .. } => self.moved(y / self.scale),
+                Input::Move { x, y } => self.moved(x / self.scale, y / self.scale),
+                Input::Leave => {
+                    self.pointer = (-1.0, -1.0);
+                    self.dirty = true;
+                }
                 Input::Up { .. } => {
                     if let Some(drag) = self.dragging.take() {
                         if let Some(v) = &mut self.vals {
@@ -273,7 +285,7 @@ impl Window {
 
     fn down(&mut self, x: f32, y: f32, right: bool) {
         for i in 0..MODES {
-            let tab = Rect::new(TAB_X + i as f32 * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H);
+            let tab = tab_rect(i);
             if tab.contains(x, y) {
                 self.vals().edit_plain("mode", i as f32);
                 self.dirty = true;
@@ -307,7 +319,11 @@ impl Window {
         }
     }
 
-    fn moved(&mut self, y: f32) {
+    fn moved(&mut self, x: f32, y: f32) {
+        if self.pointer != (x, y) {
+            self.pointer = (x, y);
+            self.dirty = true;
+        }
         if let Some(drag) = self.dragging {
             if let Some(v) = &mut self.vals {
                 v.set(drag.id, knob_norm(y, drag.cy, drag.r));
@@ -324,10 +340,11 @@ impl Window {
             let v = self.vals();
             readouts.push((v.norm(id), v.text(id)));
         }
+        let hover_tab = (0..MODES).find(|&i| tab_rect(i).contains(self.pointer.0, self.pointer.1));
         let c = &mut self.canvas;
         c.begin_frame(None);
         c.clear(BG);
-        paint_chrome(c, mode);
+        paint_chrome(c, mode, hover_tab);
         paint_mode(c, mode, &readouts);
         paint_controls(c, mode, &readouts);
         self.present();
@@ -347,7 +364,21 @@ fn knob_norm(y: f32, cy: f32, r: f32) -> f32 {
     (1.0 - (y - (cy - r)) / (r * 2.0)).clamp(0.0, 1.0)
 }
 
-fn paint_chrome(c: &mut Canvas, mode: usize) {
+/// Label width for knob `i`: narrow enough that it cannot run into the next knob in the
+/// same row. Dense rows used to draw a fixed-width label over the neighbouring control.
+fn label_width(mode: usize, i: usize) -> f32 {
+    let p = LAYOUTS[mode][i];
+    let mut nearest = 136.0f32;
+    for (j, q) in LAYOUTS[mode].iter().enumerate() {
+        if j == i || (q.y - p.y).abs() > 46.0 {
+            continue;
+        }
+        nearest = nearest.min((q.x - p.x).abs() - 8.0);
+    }
+    nearest.clamp(48.0, 136.0)
+}
+
+fn paint_chrome(c: &mut Canvas, mode: usize, hover_tab: Option<usize>) {
     let accent = ACCENTS[mode];
     c.fill_rect_gradient(
         Rect::new(0.0, 0.0, W as f32, H as f32),
@@ -392,27 +423,50 @@ fn paint_chrome(c: &mut Canvas, mode: usize) {
     screw(c, 238.0, 46.0);
 
     for i in 0..MODES {
-        let t = Rect::new(TAB_X + i as f32 * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H);
+        let t = tab_rect(i);
         let active = i == mode;
+        let hovered = hover_tab == Some(i);
         let a = ACCENTS[i];
         let (top, bottom) = if active {
             (a.shade(-0.58), a.shade(-0.76))
+        } else if hovered {
+            (a.with_alpha(46), a.with_alpha(20))
         } else {
             (Color::rgb(0x262a31), Color::rgb(0x181b20))
         };
         c.fill_rect_gradient(t, top, bottom, 2.0);
-        c.stroke_rrect(t, 2.0, 1.0, if active { a.with_alpha(190) } else { EDGE });
+        c.stroke_rrect(
+            t,
+            2.0,
+            1.0,
+            if active {
+                a.with_alpha(190)
+            } else if hovered {
+                a.with_alpha(110)
+            } else {
+                EDGE
+            },
+        );
         if active {
             c.fill_rect(Rect::new(t.x + 2.0, t.y + 1.0, t.w - 4.0, 2.0), a);
             c.fill_circle(t.x + 11.0, t.cy(), 3.0, a);
             c.fill_circle(t.x + 11.0, t.cy(), 6.0, a.with_alpha(34));
         } else {
-            c.fill_circle(t.x + 11.0, t.cy(), 2.4, Color::rgb(0x3b4048));
+            c.fill_circle(
+                t.x + 11.0,
+                t.cy(),
+                2.4,
+                if hovered {
+                    a.with_alpha(150)
+                } else {
+                    Color::rgb(0x3b4048)
+                },
+            );
         }
         c.text_center(
             TAB,
             Rect::new(t.x + 18.0, t.y, t.w - 20.0, t.h),
-            if active { a } else { DIM },
+            if active || hovered { a } else { DIM },
             TABS[i],
         );
     }
@@ -455,10 +509,13 @@ fn paint_controls(c: &mut Canvas, mode: usize, readouts: &[(f32, String)]) {
             continue;
         }
         draw_knob(c, pos.x, pos.y, pos.r, readouts[i].0, accent, false);
-        let lr = Rect::new(pos.x - 70.0, pos.y - pos.r - 16.0, 140.0, 12.0);
+        let lw = label_width(mode, i);
+        let lx = (pos.x - lw / 2.0).clamp(16.0, W as f32 - 16.0 - lw);
+        let lr = Rect::new(lx, pos.y - pos.r - 16.0, lw, 12.0);
         c.text_center(LABEL, lr, Color::rgb(0xb7bec9), label);
-        let vw = (pos.r * 2.0 + 8.0).clamp(44.0, 80.0);
-        let vr = Rect::new(pos.x - vw * 0.5, pos.y + pos.r + 5.0, vw, 14.0);
+        let vw = (pos.r * 2.0 + 8.0).clamp(44.0, 80.0).min(lw);
+        let vx = (pos.x - vw * 0.5).clamp(16.0, W as f32 - 16.0 - vw);
+        let vr = Rect::new(vx, pos.y + pos.r + 5.0, vw, 14.0);
         c.fill_rect_gradient(vr, DISPLAY_TOP, DISPLAY_BOT, 2.0);
         c.stroke_rrect(vr, 2.0, 1.0, Color::rgb(0x323842));
         c.text_center(VALUE, vr, accent, &readouts[i].1);

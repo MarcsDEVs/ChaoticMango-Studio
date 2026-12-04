@@ -2,7 +2,7 @@
 
 Data: 2026-12-04  
 Escopo: engenharia reversa **estática e comportamental**, somente leitura, para planejar um plugin independente
-(Mango Amen / Mango Break) integrado ao Chaotic Mango / Mango Studio.
+(Mango Amen / Mango Break) integrado ao Chaotic Mango Studio.
 
 Legenda de evidência:
 
@@ -53,11 +53,11 @@ Legenda de evidência:
   AMENBREAK, seus presets/imagens/fontes e formatos proprietários. **O que deve ser unificado**: um único motor/editor
   Mango com modo “Studio” (AMENBREAK-like) e modo “Classic” (The Amen-like), usando áudio fornecido pelo usuário ou um
   break original.
-- Já existe um esqueleto **`plugins/mango-amen`** no Mango Studio, registrado em `os-app` e no bundle, com 4 macros,
+- Já existe um esqueleto **`plugins/mango-amen`** no Chaotic Mango Studio, registrado em `os-app` e no bundle, com 4 macros,
   grid de 32 passos e slicing auto/equal. Ele **não** tem time-stretch, entrada MIDI, modos de playback, edição manual
   de slices, presets/exportação. É um ponto de partida, não o produto final.
 - Recomendação de UI: **manter a UI nativa Mango** (`os-ui` + `os-plugkit`), como já decidido em
-  `mango-studio/docs/DECISIONS.md` §5 e implementado no editor atual. **Não implementar React** nesta tarefa; se React
+  `docs/DECISIONS.md` §5 e implementado no editor atual. **Não implementar React** nesta tarefa; se React
   for exigido no futuro, isolá-lo em um companion/preset browser opcional, nunca no editor do plugin.
 
 ---
@@ -837,7 +837,7 @@ struct StateV1 {
 
 ### 8.5 UI nativa
 
-- `os-ui::Canvas` + `os_plugkit::gui` (X11/macOS/Windows), `os_theme` palette; 780×590 ou maior; escala HiDPI.
+- `os-ui::Canvas` + `os_plugkit::gui` (X11/Wayland/Windows), `os_theme` palette; 780×590 ou maior; escala HiDPI.
 - Telas/painéis:
   - **Main**: waveform com markers, zoom/scroll, playhead; LOAD/drag/drop; AUTO/EQUAL; START/STOP; preset strip;
     AMEN/BREAK/PITCH/STUTTER macros; status.
@@ -862,9 +862,9 @@ struct StateV1 {
   `mango_amen_sequence.mid`; drag para DAW via `os_plugkit`/host drag (se disponível) ou botão “Export”.
 - Host sync: `ctx.transport().tempo`, `pos_beats`, `playing`; sample-accurate automation; `SAMPLE_ACCURATE_AUTOMATION
   = true`.
-- Sem standalone próprio na v1: o Mango Studio é o host. Se necessário, `nih_plug` standalone ou wrapper `os-app`.
+- Sem standalone próprio na v1: o Chaotic Mango Studio é o host. Se necessário, `nih_plug` standalone ou wrapper `os-app`.
 
-### 8.7 Integração com Chaotic Mango/Mango Studio
+### 8.7 Integração com Chaotic Mango Studio
 
 - O crate `mango-amen` já está em:
   - `mango-studio/Cargo.toml` (workspace);
@@ -956,13 +956,13 @@ O protótipo é útil como esqueleto de UI/params/engine; a recomendação é **
 
 **Fatos**:
 
-- `mango-studio/docs/DECISIONS.md` §5: “Synth UI: native Mango UI with curated controls plus a full parameter
+- `docs/DECISIONS.md` §5: “Synth UI: native Mango UI with curated controls plus a full parameter
   browser.”
 - `plugins/mango-amen/src/editor.rs` declara explicitamente: “React is intentionally not used; this is the Mango
   software renderer.”
 - O editor atual usa `os_plugkit::gui` + `os_ui::Canvas` + `os_theme`, com renderização por software, thread de GUI e
   `Vals` para edição de parâmetros.
-- O Mango Studio não tem um host webview/CEF integrado ao `os_plugkit`; adicionar React exigiria uma stack nova
+- O Chaotic Mango Studio não tem um host webview/CEF integrado ao `os_plugkit`; adicionar React exigiria uma stack nova
   (WebKitGTK/CEF/Tauri/wry), IPC, build de assets, temas, acessibilidade, empacotamento offline e testes.
 
 **Recomendação**:
@@ -974,7 +974,7 @@ O protótipo é útil como esqueleto de UI/params/engine; a recomendação é **
    o plugin por arquivo/CLI/estado — nunca no editor de tempo real. Um webview no editor adiciona latência, memória,
    dependência de runtime, risco de segurança e divergência de tema.
 4. Se o usuário insistir em React no editor, tratar como um spike timeboxed com critérios: latência de UI, memória,
-   empacotamento offline Linux/Windows/macOS, acessibilidade, drag/drop, HiDPI, tema Mango, e uma decisão formal que
+   empacotamento offline Linux/Windows, acessibilidade, drag/drop, HiDPI, tema Mango, e uma decisão formal que
    substitua a §5. Não fazer isso sem aprovação.
 
 ---
@@ -1019,7 +1019,7 @@ O protótipo é útil como esqueleto de UI/params/engine; a recomendação é **
 3. Evoluir `plugins/mango-amen`: primeiro params/state/voices/slicing; depois MIDI/sequencer; depois performance.
 4. Integrar `os_dsp::stretch` e `os_smf`; adicionar testes golden/rt.
 5. Criar presets factory originais e um break de demonstração original (ou usar áudio do usuário).
-6. Validar em Mango Studio (linked) e VST3/CLAP; medir CPU/latência.
+6. Validar no Chaotic Mango Studio (linked) e VST3/CLAP; medir CPU/latência.
 7. Só então considerar import XRNI/OP-1, tunnel/decimation/braindance e companion React.
 
 ---

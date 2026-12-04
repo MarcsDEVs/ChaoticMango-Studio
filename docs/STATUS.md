@@ -1,18 +1,28 @@
 # Project Status — Frankenstein Architecture
 
 **Frankenstein Architecture Note**: This project is a "Frankenstein" DAW — a deliberate fusion of
-multiple independent clean-room reimplementations of FL Studio's ecosystem. The goal is *variety*
-and *faithful recreation*, not deduplication. Each plugin keeps its own engine character,
-parameter map, and preset library. We merge only truly identical plugins (same source tree).
-Shared infrastructure (sample loading, DSP primitives, preset browser, state serialization,
-UI toolkit) is reused; different mechanics stay separate.
+multiple independent clean-room reimplementations of FL Studio's ecosystem. **Mango Studio**
+(apikun, Artig3nce and contributors) is the direct base; Mango is itself a fork of **Lemon Studio**
+by ItsAlphaNeon. The goal is *variety* and *faithful recreation*, not deduplication. Each plugin
+keeps its own engine character, parameter map, and preset library. We merge only truly identical
+plugins (same source tree) or engines that can be merged without losing presets/workflow (the
+"Ultimate" series). Shared infrastructure (sample loading, DSP primitives, preset browser, state
+serialization, UI toolkit) is reused; different mechanics stay separate.
 
 
 
-Updated 2026-12-03 (late)
+Updated 2026-12-04
 
 ## Done
 
+- **Mango Studio credit** — README, NOTICE, THIRD-PARTY-NOTICES and the About page now name
+  Mango Studio (apikun, Artig3nce and contributors) as the direct base, under
+  GPL-3.0-or-later, with Lemon Studio (ItsAlphaNeon) as its upstream. The app and built-in
+  plugin code inherited from Mango is explicitly credited.
+- **Chaotic Mango identity** — the flaming-mango logo and icon are in `docs/assets/`
+  (`chaotic-mango-light.png`, `chaotic-mango-dark.jpeg`, `chaotic-mango-icon.png`) and the
+  README uses them in the original centered-logo layout. Replacing the in-app icon set remains
+  queued.
 - **M0 baseline** — build/test/launch recorded in `BASELINE.md`.
 - **M1 offline + licence** — AGPL combined work, GPL preserved, `online` feature off by default,
   Freesound/yabridge gated, dependencies vendored, no-network launch smoke test.
@@ -113,6 +123,10 @@ Tier 2 — port after Tier 1: Halo (shimmer), Transporter (transient looper), Ha
 rack), Pitch Shifter, Timeprism (spectral freeze/delay), Sentry Gate, Aether (air/exciter), Ember
 Saturator (multiband saturation), Glow Leveler (optical), Multiband Delay. Full matrix:
 `LYNX_PLUGIN_MATRIX.md`; method: `LYNX_PLUGIN_TRIAGE.md`.
+
+Ultimate plugin series — LYNX-first merges where the engines can share one entry without losing
+presets or workflow: Ultimate EQ, Limiter, Compressor, Gate, De-esser, Reverb, Delay, Vocal,
+Channel, Saturator, Convolver, Pitch. Plan and merge rules: `ULTIMATE_PLUGINS.md`.
 
 Do not merge a LYNX FL-native engine into the matching Mango plugin: different engine, functions and
 preset format. Keep Mango canonical; use LYNX as an optional AGPL pack for Tier 3/4 auditioning.

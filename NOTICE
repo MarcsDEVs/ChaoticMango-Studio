@@ -1,11 +1,28 @@
 Chaotic Mango Studio — provenance and licensing
 ===============================================
 
-Chaotic Mango Studio is a private, modified fork of Mango Studio, itself a fork of
+Chaotic Mango Studio is a public, modified fork of Mango Studio, itself a fork of
 Lemon Studio. It is built from the pinned upstream revisions listed below.
 Almost all of the code, design and documentation comes from those projects;
 their copyright lines and SPDX identifiers stay in every file their authors
 wrote.
+
+Mango Studio (the direct base)
+------------------------------
+
+Chaotic Mango Studio is built on **Mango Studio**, Copyright (C) 2026 apikun,
+Artig3nce and the Mango Studio contributors, distributed under the GNU General
+Public License, version 3 or later, and available at
+https://github.com/apikun/Mango-Studio. Mango Studio is itself a fork of Lemon
+Studio by ItsAlphaNeon (https://github.com/ItsAlphaNeon/Lemon-Studio).
+
+The Mango name, logo and mango look are by Artig3nce. The application, plugin,
+release and Android-port work is by apikun, with contributions from thacer13,
+battlemountain2 and the authors named in the upstream README and git history.
+Almost all of the application and built-in plugin code inherited by Chaotic
+Mango comes from Mango Studio; their copyright lines and SPDX identifiers stay
+in every file they wrote. Chaotic Mango does not claim to be Mango Studio or to
+be made or endorsed by its authors.
 
 This is a "Frankenstein" DAW — a deliberate fusion of multiple **clean-room
 reimplementations** of FL Studio's plugins, engines, and workflows from
@@ -95,22 +112,22 @@ The LMMS-derived plugins (BitInvader, LB302, Vibed, Organic, NES, Game Boy, SID,
 Stk Mallets, Monstro, Xpressive, and 9 effect families) are **original Rust
 behaviour ports** with native-style editors. No LMMS code, artwork, or preset
 files are copied. The classification and integration notes are in
-`docs/integration/LMMS_LYNX_INTEGRATION.md`.
+`docs/LMMS_LYNX_INTEGRATION.md`.
 
 LYNX SHARE ports
 ----------------
 
 The LYNX effect families (Distructor, Echo Suite, Dynamics Suite, Reverb) are
-original engine-family ports as `mango-lynx-fx`. Project opening and plugin
-triage are queued; see `docs/integration/LYNX_PROJECT_COMPAT.md` and
-`docs/integration/LYNX_PLUGIN_TRIAGE.md`.
+original engine-family ports as `mango-lynx-fx`. Project opening is queued; the
+plugin triage is complete. See `docs/LYNX_PROJECT_COMPAT.md`,
+`docs/LYNX_PLUGIN_TRIAGE.md` and `docs/LYNX_PLUGIN_MATRIX.md`.
 
-Lemon Studio forks (JL / ML / Lemon)
-------------------------------------
+Other Lemon Studio forks (JL / ML / Lemon)
+-------------------------------------------
 
 Ported samplers, synths, and effects keep their original copyright lines and
 source notices. The exact-duplicate policy and reuse notes are in
-`docs/integration/PLUGIN_REUSE_STUDY.md`.
+`docs/PLUGIN_REUSE_STUDY.md`.
 
 Trademarks
 ----------

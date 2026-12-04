@@ -462,6 +462,20 @@ fn knob_norm(y: f32, cy: f32, r: f32) -> f32 {
     (1.0 - (y - (cy - r)) / (r * 2.0)).clamp(0.0, 1.0)
 }
 
+/// Label width for knob `i`: narrow enough that it cannot run into the next knob in the
+/// same row. The previous fixed 140 px width made dense rows draw one label over another.
+fn label_width(mode: usize, i: usize) -> f32 {
+    let p = LAYOUTS[mode][i];
+    let mut nearest = 140.0f32;
+    for (j, q) in LAYOUTS[mode].iter().enumerate() {
+        if j == i || (q.y - p.y).abs() > 40.0 {
+            continue;
+        }
+        nearest = nearest.min((q.x - p.x).abs() - 8.0);
+    }
+    nearest.clamp(48.0, 140.0)
+}
+
 fn paint_chrome(c: &mut Canvas, mode: usize) {
     c.fill_rect_gradient(
         Rect::new(0.0, 0.0, W as f32, H as f32),
@@ -606,9 +620,13 @@ fn paint_controls(c: &mut Canvas, mode: usize, readouts: &[(f32, String)]) {
             Kind::Fader => draw_fader(c, pos.x, pos.y, pos.r, readouts[i].0),
             Kind::Led => draw_led_control(c, pos.x, pos.y, pos.r, readouts[i].0),
         }
-        let lr = Rect::new(pos.x - 70.0, pos.y - pos.r - 16.0, 140.0, 12.0);
+        let lw = label_width(mode, i);
+        let lx = (pos.x - lw / 2.0).clamp(18.0, W as f32 - 18.0 - lw);
+        let lr = Rect::new(lx, pos.y - pos.r - 16.0, lw, 12.0);
         c.text_center(LABEL, lr, Color::rgb(0xcbd3dc), label);
-        let vr = Rect::new(pos.x - 36.0, pos.y + pos.r + 5.0, 72.0, 14.0);
+        let vw = lw.min(72.0);
+        let vx = (pos.x - vw / 2.0).clamp(18.0, W as f32 - 18.0 - vw);
+        let vr = Rect::new(vx, pos.y + pos.r + 5.0, vw, 14.0);
         c.fill_rect_gradient(vr, DISPLAY_TOP, DISPLAY_BOT, 2.0);
         c.stroke_rrect(vr, 2.0, 1.0, Color::rgb(0x333c47));
         c.text_center(VALUE, vr, AMBER, &readouts[i].1);

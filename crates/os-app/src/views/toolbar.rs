@@ -306,7 +306,7 @@ pub fn paint(ui: &mut Ui, s: &State, f: &FrameInfo, width: f32) {
         ui.hit(
             r,
             Action::MenuItem(menus::HELP_MENU, menus::HELP_ABOUT),
-            "About Mango Studio",
+            "About Chaotic Mango Studio",
         );
     }
     icons::logo(
@@ -1926,7 +1926,11 @@ mod tests {
                 && has(&app, &Action::CpuPanel)
                 && has(&app, &Action::PatternPrev)
         );
-        assert!(app.hits.iter().any(|h| h.hint == "About Mango Studio"));
+        assert!(
+            app.hits
+                .iter()
+                .any(|h| h.hint == "About Chaotic Mango Studio")
+        );
         // No news panel: Lemon Studio has no online service.
         assert!(
             !app.hits
@@ -1952,7 +1956,11 @@ mod tests {
                 && !has(&app, &Action::CpuPanel)
                 && !has(&app, &Action::PatternPrev)
         );
-        assert!(!app.hits.iter().any(|h| h.hint == "About Mango Studio"));
+        assert!(
+            !app.hits
+                .iter()
+                .any(|h| h.hint == "About Chaotic Mango Studio")
+        );
         app.mouse_move(r.cx(), r.cy());
         assert_eq!(app.hint, MORE_HINT);
         let before = (
@@ -2000,7 +2008,10 @@ mod tests {
         assert!(has(&app, &Action::Monitor) && has(&app, &Action::PatternPrev));
         assert!(
             !has(&app, &Action::CpuPanel)
-                && !app.hits.iter().any(|h| h.hint == "About Mango Studio")
+                && !app
+                    .hits
+                    .iter()
+                    .any(|h| h.hint == "About Chaotic Mango Studio")
         );
     }
 }

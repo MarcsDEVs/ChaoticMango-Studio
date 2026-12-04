@@ -1,14 +1,34 @@
-# Chaotic Mango Studio
+<div align="center">
 
-A free and open-source digital audio workstation, written in Rust.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chaotic-mango-dark.jpeg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/chaotic-mango-light.png">
+  <img alt="Chaotic Mango Studio — a flaming mango" src="docs/assets/chaotic-mango-light.png" width="520">
+</picture>
+
+<h3>A free and open-source digital audio workstation, written in Rust.</h3>
+
+<p>
+  <a href="https://github.com/MarcsDEVs/ChaoticMango-Studio/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MarcsDEVs/ChaoticMango-Studio/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="LICENSE"><img alt="License: AGPL-3.0-or-later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square"></a>
+  <img alt="Rust 2024 edition" src="https://img.shields.io/badge/rust-2024_edition-e57324?style=flat-square&logo=rust&logoColor=white">
+  <img alt="Platform: Windows | Linux" src="https://img.shields.io/badge/platform-Windows_%7C_Linux-0078d4?style=flat-square">
+  <img alt="Status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-ffe066?style=flat-square">
+</p>
+
+<p>
+  <a href="#what-is-chaotic-mango-studio">What Is This</a> ·
+  <a href="#credits--sources--complete-attribution">Credits &amp; Sources</a> ·
+  <a href="#architecture--how-it-fits-together">Architecture</a> ·
+  <a href="#capabilities--what-works-today">Capabilities</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#license">License</a>
+</p>
+
+</div>
 
 **Status: Pre-alpha** — Expect missing features, rough edges, and breaking changes.
-
-[![CI](https://img.shields.io/github/actions/workflow/status/MarcsDEVs/ChaoticMango-Studio/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/MarcsDEVs/ChaoticMango-Studio/actions/workflows/ci.yml)
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square)](LICENSE)
-[![Rust 2024 edition](https://img.shields.io/badge/rust-2024_edition-e57324?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![Platform: Windows | Linux](https://img.shields.io/badge/platform-Windows_%7C_Linux-0078d4?style=flat-square)](https://github.com/MarcsDEVs/ChaoticMango-Studio)
-[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-ffe066?style=flat-square)](https://github.com/MarcsDEVs/ChaoticMango-Studio)
 
 ---
 
@@ -16,18 +36,19 @@ A free and open-source digital audio workstation, written in Rust.
 
 **Chaotic Mango Studio is a "Frankenstein" DAW** — a deliberate fusion of multiple independent **clean-room reimplementations** of FL Studio's plugins, engines, and workflows from multiple upstream projects, merged into a single cohesive DAW written in Rust.
 
-This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* — the foundation — but Chaotic Mango is a deliberate fusion of multiple independent clean-room reimplementations of FL Studio's plugins, engines, and workflows from multiple upstream projects, merged into a single cohesive DAW written in Rust.
+This is **not a traditional fork** of Mango Studio. **Mango Studio** by [apikun](https://github.com/apikun) and [Artig3nce](https://github.com/Artig3nce) is the *direct base* — the app shell, built-in plugins, FL-style workflow and Mango identity are their work. Mango Studio is itself a fork of **Lemon Studio** by [ItsAlphaNeon](https://github.com/ItsAlphaNeon). Chaotic Mango keeps that base and fuses in the other independent clean-room projects below; it is not a clean-room rewrite of Mango, and it does not claim to be Mango Studio or to be endorsed by its authors.
 
-| Upstream Project | What Was Reimplemented | License |
-|------------------|------------------------|---------|
-| **Lemon Studio** (ItsAlphaNeon) | Core DAW, base plugins, FLP parser, audio engine, UI toolkit, plugin hosting | GPL-3.0 |
+| Upstream Project | What Was Reimplemented / Inherited | License |
+|------------------|------------------------------------|---------|
+| **Mango Studio** (apikun, Artig3nce + contributors) | **Direct base**: application shell, built-in plugins, FL-style playlist/piano roll, plugin manager, Mango identity and releases | GPL-3.0-or-later |
+| **Lemon Studio** (ItsAlphaNeon) | Original upstream of Mango: core DAW, base plugins, FLP parser, audio engine, UI toolkit, plugin hosting | GPL-3.0-or-later |
 | **LMMS** | BitInvader, LB302, Vibed, Organic, NES/Game Boy/SID, Stk Mallets, Monstro, Xpressive, 9 effect families | GPL-2.0-or-later |
 | **ZynAddSubFX** | Synth engine via C ABI, native Zyn-style editor | GPL-2.0-or-later |
 | **LYNX SHARE** | Distructor, Echo Suite, Dynamics Suite, Reverb effect families | AGPL-3.0 |
 | **Vital** (mtytel) | Real VST3 editor/skin as **Mango Spectral** | GPL-3.0 |
 | **JL Studio** / **ML Studio** | Samplers, synths, effects, EQ/reverb supersets | GPL-3.0 |
 
-**No proprietary code, assets, or presets are copied.** Everything is a clean-room reimplementation — the behavior was studied, the DSP was rewritten from scratch in Rust, and the UIs were drawn from scratch using the native `os_ui` canvas toolkit. The only exception is **Mango Spectral**, which uses the **real Vital VST3 editor/skin** built from the GPLv3 source, rebranded to avoid trademark issues.
+**No proprietary code, assets, or presets are copied.** The Mango Studio application and built-in plugins are inherited under **GPL-3.0-or-later**. The LMMS, LYNX, ML/JL and other ports added by Chaotic Mango are clean-room reimplementations — behaviour studied, DSP rewritten in Rust, UIs drawn with the native `os_ui` canvas toolkit. The exception is **Mango Spectral**, which uses the **real Vital VST3 editor/skin** built from the GPLv3 source, rebranded to avoid trademark issues.
 
 > **Why "Chaotic Mango"?** Because it's a chaotic but deliberate fusion of many independent clean-room projects — a beautiful Frankenstein that somehow works.
 
@@ -36,7 +57,8 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 ## Credits & Sources — Complete Attribution
 
 ### Core DAW & Base Plugins
-- **Lemon Studio** — Original DAW by [ItsAlphaNeon](https://github.com/ItsAlphaNeon/Lemon-Studio). The foundation: FLP parser (`os-flp`), audio engine (`os-engine`), UI toolkit (`os-ui`), plugin hosting (`os-host`, `os-clap`, `os-vst3`), project model (`os-model`). License: **GPL-3.0-or-later**.
+- **Mango Studio** — the **direct base** of Chaotic Mango Studio, by [apikun](https://github.com/apikun) and [Artig3nce](https://github.com/Artig3nce) and the Mango Studio contributors ([apikun/Mango-Studio](https://github.com/apikun/Mango-Studio), **GPL-3.0-or-later**). Mango Studio is a fork of Lemon Studio by ItsAlphaNeon. It adds the Mango name, logo and mango look (Artig3nce), the settings folder and plugin manager, FL-style playlist and piano-roll work, new effects and the release pipeline (apikun and Artig3nce). The upstream README also credits thacer13, battlemountain2 and other fork authors whose work was brought in. **Almost all of the application and built-in plugin code inherited by Chaotic Mango comes from Mango Studio**; their copyright lines and SPDX identifiers stay in every file they wrote.
+- **Lemon Studio** — the original upstream of Mango Studio, by [ItsAlphaNeon](https://github.com/ItsAlphaNeon/Lemon-Studio). The foundation Mango built on: FLP parser (`os-flp`), audio engine (`os-engine`), UI toolkit (`os-ui`), plugin hosting (`os-host`, `os-clap`, `os-vst3`), project model (`os-model`). License: **GPL-3.0-or-later**.
 
 ### FL Studio Plugin Reimplementations (Clean-Room)
 - **LMMS** ([LMMS/LMMS](https://github.com/LMMS/LMMS), GPL-2.0-or-later):
@@ -49,7 +71,7 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
 - **Vital** ([mtytel/vital](https://github.com/mtytel/vital), GPL-3.0):
   - **Mango Spectral** = real Vital VST3 editor/skin built from GPLv3 source, rebranded **Mango Spectral** / **Mango Studio**. No Vital/Vital Audio/Tytel names, no factory presets, no vital.audio/cloud. Built via `tools/build-mango-spectral-vst3.sh`.
 
-### Lemon Studio Forks (JL / ML / Lemon Upstream)
+### Other Lemon Studio Forks (JL / ML / Lemon Upstream)
 - **JL Studio** ([JaviLabarumDJ/JL-Studio](https://github.com/JaviLabarumDJ/JL-Studio)):
   - EQ/reverb supersets (dynamic/spectral features, ducking, tempo-sync, mid/side), samplers, slicers, Tesla, Press, Pulp Filter.
 - **ML Studio** (Dorfhaus / MrPhipps / Phoenix):
@@ -58,24 +80,26 @@ This is **not a traditional fork** of Mango Studio. Mango Studio is the *base* �
   - Base samplers, slicers, synths, effects, vocoders, controllers.
 
 ### Research / Study (Not Redistributed)
-- **NES-VST** (Matt Montag): Proprietary Windows VST2 DLL — studied for clean-room NES reimplementation (`docs/integration/NES_SYNTH_INTEGRATION.md`).
+- **NES-VST** (Matt Montag): Proprietary Windows VST2 DLL — studied for clean-room NES reimplementation (`docs/NES_SYNTH_INTEGRATION.md`).
 - **Magical8bitPlug2** (Yokemura/YMCK, GPL-3.0): Planned VST3 integration as-is.
 
 ### Infrastructure & Libraries
-- **JUCE** (GPL-3.0) — Vital build only, no JUCE UI code in Mango plugins
+- **JUCE** (GPL-3.0) — Mango Spectral/Vital build only; the Rust built-in plugins use `os_ui`
 - **VST3 SDK** (Steinberg) — Hosting via `vst3-sys`
 - **FFTW**, **Mini-XML**, **liblo** — ZynAddSubFX dependencies
 - **Signalsmith Stretch** — Time stretching
 - **NIH-plug** — Plugin framework
 - **Steinberg ASIO SDK** — Windows audio
 
-### Visual Identity
-- **Artig3nce** — Mango Studio name, logo, mango-with-equalizer icon
+### Visual Identity & Mango Studio Team
+<p align="center"><img alt="Chaotic Mango icon" src="docs/assets/chaotic-mango-icon.png" width="96"></p>
+
+- **Artig3nce** — Mango Studio name, logo, mango-with-equalizer icon, Mango look
+- **Chaotic Mango identity** — flaming-mango logo and icon in `docs/assets/chaotic-mango-*`
+- **apikun** — Mango Studio maintainer: app/plugin work, releases, and the historical Android port
+- **Mango Studio contributors** — thacer13, battlemountain2 and the authors named in the upstream git history; their work arrived with the Mango base
 - **Cuprum / Barlow fonts** (SIL OFL) — Interface typefaces
 - **Tabler Icons** (MIT) — UI icons
-
----
-
 
 ---
 
@@ -112,17 +136,17 @@ Chaotic Mango Studio (Cargo workspace)
 - **Editor embedding**: Native X11/Wayland/Windows editor windows, dockable/detachable
 - **Parameter automation**: Full support for 13 FL curve shapes, per-parameter modulation
 
-### Built-in Plugins (38 instruments + 27 effects = 65+)
+### Built-in Plugins (65+ instruments and effects)
 Each is a **separate Cargo crate** producing **VST3 + CLAP** bundles, also linked into the app binary via `os_plugkit::linked_clap_entry!`.
 
 | Category | Plugins |
 |----------|---------|
 | **Samplers** | Mango Sampler, DirectWave, Drum Sampler (FPC), Slicer, Slicex, Granulizer, Chop, Amen, Font (SF2) |
-| **Synths** | Trio (3xOsc), Citrus (6-op FM), Kick, Boom, Bass, Acid, DX, Autogun, Mini, Monk, Pluck, Keys, Slayer, BeepMap, Flex, Surface, Dashboard, DirectWave, Slicex, Slicer, Sfxr, Sfxr, Drum Sampler, Drum Machine |
+| **Synths** | Trio (3xOsc), Citrus (6-op FM), Kick, Boom, Bass, Acid, DX, Autogun, Mini, Monk, Pluck, Keys, Slayer, BeepMap, Flex, Surface, Sfxr, Drum Machine |
 | **LMMS Ports** | BitInvader, LB302, Vibed, Organic, NES, Game Boy, SID, Stk Mallets, Monstro, Xpressive |
 | **Zyn / Vital** | Zyn (native editor), Spectral (real Vital VST3) |
 | **LYNX** | LYNX FX (Distructor, Echo, Dynamics, Reverb) |
-| **Effects** | Parametric EQ, Limiter, Reverb, Delay, Chorus, Stereo Shaper, Stereo Enhancer, Balance, Soft Clipper, Fast Distortion, Oneknob, OTTER, Transient Processor, Filter, Flanger, Phaser, Beat (Gross Beat), Press (Maximus), Pulp Filter (Love Philter), Peak Controller, Formula Controller, Master, Small FX (10) |
+| **Effects** | Parametric EQ, Limiter, Reverb, Delay, Chorus, Stereo Shaper, Stereo Enhancer, Balance, Soft Clipper, Fast Distortion, Oneknob, OTTER, Transient Processor, Filter, Flanger, Phaser, Beat (Gross Beat), Press (Maximus), Pulp Filter (Love Philter), Master, Small FX (10) |
 | **Controllers** | Peak Controller, Formula Controller, Envelope Controller, Keyboard Controller, Voltage Controller, X-Y Controller, X-Y-Z Controller, Control Surface, Dashboard |
 | **Meters/Visuals** | Tesla (audio editor/recorder), Visualizer, Wave Candy, Big Clock, Dance, Video Player, Tuner |
 | **Routing** | Audio Effect Rack, Instrument Rack, MIDI Effect Rack, Layer, Patcher, Send, Hardware Insert, MIDI Out |
@@ -155,7 +179,7 @@ Each is a **separate Cargo crate** producing **VST3 + CLAP** bundles, also linke
 | **Note input** | 🚧 | Mouse, keyboard, MIDI, touch; step edit, loop record |
 | **MIDI sync** | ✅ | Link any param; MIDI clock in/out, external clock |
 | **Undo** | 🚧 | Whole-project history; not yet for plugin editor changes |
-| **Audio drivers** | 🚧 | WASAPI/ASIO (Win), ALSA/PipeWire/JACK (Linux); no JACK yet |
+| **Audio drivers** | 🚧 | WASAPI/ASIO (Win), ALSA/PipeWire/JACK (Linux); JACK transport not yet |
 | **Platforms** | 🚧 | Win10/11, Linux X11/Wayland |
 | **Themes** | 🚧 | Lemon/Citrus skins, 25 built-in themes, `.flstheme` import, live picker |
 | **Audio recording** | 🚧 | One-click into playlist/editor; Tesla records mixer slot |
@@ -177,6 +201,8 @@ sudo apt install g++ libclang-dev libasound2-dev libjack-jackd2-dev libwayland-d
 git clone https://github.com/MarcsDEVs/ChaoticMango-Studio.git
 cd ChaoticMango-Studio
 cargo run -p os-app --release
+# Install the built-in VST3/CLAP plugins for other DAWs:
+cargo run -p bundle-plugins --release -- --install
 ```
 
 ### Windows
@@ -184,12 +210,16 @@ cargo run -p os-app --release
 # Prereqs: MSVC Build Tools, LLVM (libclang), rustup
 winget install LLVM.LLVM
 cargo run -p os-app --release
-# Install: cargo install --path crates/os-app
+# Install the app under %LOCALAPPDATA%\Programs\Chaotic Mango Studio:
+cargo install --path crates/os-app
+# Install the built-in VST3/CLAP plugins for other DAWs:
+cargo run -p bundle-plugins --release -- --install
 ```
 
-# Install app: cargo run -p bundle-app -- --install
-```
-
+### Mango Spectral (Vital VST3)
+```bash
+# Requires the Vital source at third_party/vital (GPLv3)
+tools/build-mango-spectral-vst3.sh
 # Installs ~/.vst3/Mango Spectral.vst3
 ```
 
@@ -209,7 +239,7 @@ cargo run -p os-bench --release [--json|--markdown] [--filter <pattern>]
 
 ## Roadmap
 
-Tracked on [Lemon Studio Discord](https://discord.gg/yC2uCuGs3M) (original project).
+Tracked on the [Lemon Studio Discord](https://discord.gg/yC2uCuGs3M) (original upstream); Mango Studio is the direct base.
 
 ### Audio Engine
 - 🚧 Engine rework: sampler voice, automation from specs
@@ -228,6 +258,7 @@ Tracked on [Lemon Studio Discord](https://discord.gg/yC2uCuGs3M) (original proje
 - ✅ LYNX plugin triage — 138 engine rows classified in `docs/LYNX_PLUGIN_MATRIX.md`
 - 📋 Cross-DAW import backlog — Lemon/ML/JL/LMMS/LYNX ranked in `docs/IMPORT_BACKLOG.md`
 - 🚧 LYNX Tier 1 imports — LYNX Tune, Facet EQ, Apex Limiter, Crest Compressor, Hush De-esser, Ridge Strip, Echoform, Spiral Echo, Nebula, Convolver
+- 📋 Ultimate plugin series — LYNX-first merges (EQ, limiter, compressor, reverb, delay, vocal, channel) in `docs/ULTIMATE_PLUGINS.md`
 - ⬜ NES-VST clean-room reimplementation
 - ⬜ Magical8bitPlug2 VST3 integration
 
@@ -254,7 +285,7 @@ Tracked on [Lemon Studio Discord](https://discord.gg/yC2uCuGs3M) (original proje
 
 ## License
 
-**AGPL-3.0-or-later** for the combined work (`LICENSE`). Upstream GPL-3.0-or-later code stays under GPL; the GPL text is in `LICENSE-GPL-3.0.txt`. Third-party components keep their licences (`THIRD-PARTY-NOTICES.txt`).
+**AGPL-3.0-or-later** for the combined work (`LICENSE`). Most of the inherited application and built-in plugin code is **Mango Studio's** (apikun, Artig3nce and contributors), which is **GPL-3.0-or-later** and itself a fork of **Lemon Studio** by ItsAlphaNeon; that code stays under GPL and the GPL text is in `LICENSE-GPL-3.0.txt`. Third-party components keep their licences (`THIRD-PARTY-NOTICES.txt`).
 
 **Trademarks**: FL Studio® is Image-Line's trademark. Mango/Chaotic Mango/Lemon are independent, not affiliated with Image-Line, ZynAddSubFX, or Vital authors.
 

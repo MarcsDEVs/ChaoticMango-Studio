@@ -13,11 +13,18 @@ Date: 2026-12-03 (updated 2026-12-04)
 > "port/reuse" under this policy.
 >
 > **Frankenstein Architecture Note**: This project is a "Frankenstein" DAW — a deliberate fusion of
-> multiple independent clean-room reimplementations of FL Studio's ecosystem. The goal is *variety*
-> and *faithful recreation*, not deduplication. Each plugin keeps its own engine character,
-> parameter map, and preset library. We merge only truly identical plugins (same source tree).
-> Shared infrastructure (sample loading, DSP primitives, preset browser, state serialization,
-> UI toolkit) is reused; different mechanics stay separate.
+> multiple independent clean-room reimplementations of FL Studio's ecosystem. **Mango Studio**
+> (apikun, Artig3nce and contributors) is the direct base; Mango is itself a fork of **Lemon
+> Studio** by ItsAlphaNeon. The goal is *variety* and *faithful recreation*, not deduplication.
+> Each plugin keeps its own engine character, parameter map, and preset library, unless an
+> "Ultimate" merge preserves them. Shared infrastructure (sample loading, DSP primitives, preset
+> browser, state serialization, UI toolkit) is reused; different mechanics stay separate.
+>
+> **LYNX-first policy (2026-12-04)**: for a plugin that recreates the same FL Studio native, the
+> LYNX SHARE engine is preferred as the reference because it is measured 1:1 against FL. When a
+> LYNX engine and a Mango/Lemon/ML engine can be merged without losing presets or workflow, build
+> one "Ultimate" plugin instead of shipping duplicate entries. When they cannot be merged, keep
+> both separate and mark which one is the FL-faithful reference. See `ULTIMATE_PLUGINS.md`.
 Inventory: `docs/PLUGIN_MATRIX.md` / `docs/plugin_matrix.json`
 (282 plugin crates, 88 unique package names, 8 sources)
 
@@ -198,10 +205,12 @@ behaviour ports. The AGPL-3.0-or-later combined-work policy is unchanged.
 
 The full per-engine matrix is in `LYNX_PLUGIN_MATRIX.md`. Summary:
 
-- **138 engine rows classified** (95 FL-native engines + 43 LYNX originals), before expanding the
-  205 built-in wrappers into individual FL plugin names.
-- **73 FL-native engines keep the Mango plugin**; LYNX's engine is bit-exact but has a different
-  engine, parameter map and state format, so merging would break the variety/preset rule.
+- **138 engine rows classified** (95 FL-native engines + 43 LYNX originals); the upstream 205
+  built-in wrappers expand into these engine rows.
+- **73 FL-native engines currently keep the Mango plugin** while the LYNX-first port is queued.
+  LYNX's engine is the FL-faithful reference; where a LYNX engine and the Mango engine can merge
+  without losing presets or workflow, they become one **Ultimate** plugin (`ULTIMATE_PLUGINS.md`).
+  Until that merge lands, the Mango entry stays canonical so existing projects keep working.
 - **13 FL-native gaps become separate Mango plugins**: Wave Traveller, Multiband Delay, Blood
   Overdrive, Spreader, Hardcore, Pitch Shifter, EQUO, Low Lifter, Transporter, Emphasizer, Squeeze,
   Effector, Convolver.
@@ -212,6 +221,10 @@ The full per-engine matrix is in `LYNX_PLUGIN_MATRIX.md`. Summary:
   Mango already covers the family.
 - **Best ten to import first**: LYNX Tune, Facet EQ, Apex Limiter, Crest Compressor, Hush De-esser,
   Ridge Strip, Echoform, Spiral Echo, Nebula, Convolver.
+- **Ultimate plugin series**: after the Tier 1 ports, the LYNX engine becomes the base and the
+  complementary Mango/Lemon/ML/LMMS modes are merged where the rules pass (EQ, limiter, compressor,
+  gate, de-esser, reverb, delay, vocal, channel, saturator, convolver, pitch). Plan and merge rules:
+  `ULTIMATE_PLUGINS.md`.
 - The optional LYNX plugin pack (44 exports: 11 VST3, 28 CLAP-only, 5 unbuilt) is AGPL-3.0 and may
   be used as an external bundle for Tier 3/4 evaluation. It is not a core dependency and is not
   redistributed in this repository.

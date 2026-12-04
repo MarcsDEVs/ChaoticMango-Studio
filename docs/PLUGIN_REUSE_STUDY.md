@@ -7,11 +7,19 @@ Date: 2026-12-04
 **Variety first.** LMMS-derived plugins are integrations, not Mango reskins: each keeps its own
 engine, controls and native-style UI, and is never merged with a similar Mango/Lemon/LYNX/ML plugin.
 
-A merge is allowed only when one of these is true:
+A merge is allowed when one of these is true:
 
 1. the plugin is **identical** (same source tree or same descriptor and behaviour), or
 2. it has the **same engine, the same functions and the same preset format/contents** as another
-   plugin in the Mango + Lemon + LYNX + ML family.
+   plugin in the Mango + Lemon + LYNX + ML family, or
+3. the engines are different but can be merged into one **Ultimate** plugin without losing any
+   parameter, preset or workflow (the rules are in `ULTIMATE_PLUGINS.md`).
+
+**LYNX-first rule (2026-12-04).** When a Mango/Lemon/ML plugin and a LYNX engine recreate the same
+FL Studio native, LYNX is the reference because it is measured 1:1 against FL. Build the Ultimate
+plugin on the LYNX engine and add the complementary Mango/Lemon/ML features as modes. If the merge
+would lose presets or workflow, keep the entries separate and label the LYNX one as the
+FL-faithful reference.
 
 A shared name, a similar oscillator, or a similar effect type is **not** enough. Shared code should
 move into infrastructure crates (sample loading, DSP primitives, preset browser, state
@@ -21,7 +29,7 @@ serialization, UI toolkit), while the user-facing plugin entries stay separate.
 
 | Source | Role in this project | Reuse value |
 |---|---|---|
-| Mango Studio (`mango-studio/`) | Main product; built-in plugins, app, UI kit | Canonical shell, `os_ui`, `os_plugkit`, preset manager, host integration |
+| Mango Studio (`mango-studio/`) | **Direct base** of Chaotic Mango; built-in plugins, app, UI kit | Canonical shell, `os_ui`, `os_plugkit`, preset manager, host integration |
 | Lemon Studio (`research/lemon-*`, `research/jl-studio`, `research/ml-*`) | Upstream/local forks of the same plugin family | Engines, parameter sets, presets, exact duplicate source trees |
 | LYNX SHARE (`research/lynx-latest`, `lynx-share/`) | Complete DAW with its own native engines | DSP ideas and effect families; no standalone plugin bundle to scan |
 | ML Studio (`ml-studio/`) | Newer fork with additional plugins | Shared implementation crates (`ml-*-core`), utilities, newer UI/workflows |

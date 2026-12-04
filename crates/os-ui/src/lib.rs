@@ -1090,10 +1090,30 @@ impl Canvas {
         w as f32 / k
     }
 
-    /// Text centered in `r` (both axes, by the cell box).
+    /// Text centered in `r` (both axes, by the cell box). The font is condensed when the
+    /// label is wider than the box, and the result is clipped to the box: labels never bleed
+    /// over a neighbouring control or past a button's edge.
     pub fn text_center(&mut self, f: Font, r: Rect, c: Color, s: &str) {
+        if s.is_empty() {
+            return;
+        }
+        // Tiny rects are used as anchors in a few custom editors; keep their old behaviour.
+        if r.w < 4.0 || r.h < 4.0 {
+            let w = self.text_width(f, s);
+            let h = self.line_height(f);
+            self.text(
+                f,
+                (r.cx() - w / 2.0).round(),
+                (r.cy() - h / 2.0).round(),
+                c,
+                s,
+            );
+            return;
+        }
+        let f = self.fit_font(f, s, (r.w - 2.0).max(1.0));
         let w = self.text_width(f, s);
         let h = self.line_height(f);
+        self.push_clip(Rect::new(r.x, r.y - 2.0, r.w, r.h + 4.0));
         self.text(
             f,
             (r.cx() - w / 2.0).round(),
@@ -1101,6 +1121,7 @@ impl Canvas {
             c,
             s,
         );
+        self.pop_clip();
     }
 
     /// `f`, horizontally condensed step by step (then shrunk) until `s` fits in `max_w`.

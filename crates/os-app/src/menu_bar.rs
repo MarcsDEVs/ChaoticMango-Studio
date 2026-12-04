@@ -152,7 +152,7 @@ fn app_menu(mtm: MainThreadMarker, target: &Target) -> Retained<NSMenu> {
     };
     own(
         add(
-            ns_string!("About Mango Studio"),
+            ns_string!("About Chaotic Mango Studio"),
             Some(sel!(pick:)),
             ns_string!(""),
             cmd,

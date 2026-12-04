@@ -1103,7 +1103,7 @@ pub fn page(tab: usize, s: &State) -> Vec<Group> {
         }
         DEBUG => {
             let mut lines = vec![
-                format!("Mango Studio {}", env!("CARGO_PKG_VERSION")),
+                format!("Chaotic Mango Studio {}", env!("CARGO_PKG_VERSION")),
                 format!("Project: {}", s.path.as_ref().map_or("(new project)".into(), |p| p.display().to_string())),
                 format!("Saved by: {}", s.project.saved_by),
                 format!("PPQ {}, tempo {:.3}", s.project.ppq, s.tempo),
@@ -1125,15 +1125,17 @@ pub fn page(tab: usize, s: &State) -> Vec<Group> {
             g("", [
                 vec![
                     Gap(20.0),
-                    Big(format!("Mango Studio {}", env!("CARGO_PKG_VERSION"))),
-                    txt("A digital audio workstation written in Rust."),
-                    txt("Copyright (C) 2026 ItsAlphaNeon and the Mango Studio contributors."),
+                    Big(format!("Chaotic Mango Studio {}", env!("CARGO_PKG_VERSION"))),
+                    txt("A Frankenstein DAW written in Rust, built on Mango Studio."),
+                    txt("Mango Studio (C) 2026 apikun, Artig3nce and the Mango Studio contributors."),
+                    txt("Lemon Studio (C) 2026 ItsAlphaNeon and the Lemon Studio contributors."),
+                    txt("Chaotic Mango modifications by MarcsDEVs and contributors."),
                     Gap(10.0),
                 ],
                 if cfg!(windows) {
-                    vec![txt("Licence: GNU General Public License, version 3 (the ASIO SDK it includes is version 3 only).")]
+                    vec![txt("Licence: GNU Affero General Public License, version 3 or later (upstream GPL-3.0-or-later; the ASIO SDK is GPL version 3 only).")]
                 } else {
-                    vec![txt("Licence: GNU General Public License, version 3 or later.")]
+                    vec![txt("Licence: GNU Affero General Public License, version 3 or later (upstream GPL-3.0-or-later).")]
                 },
                 vec![txt("Fonts: Cuprum (SIL Open Font License). Icons: Tabler Icons (MIT).")],
                 if cfg!(windows) {
@@ -1146,9 +1148,10 @@ pub fn page(tab: usize, s: &State) -> Vec<Group> {
             .flatten()
             .collect()),
             g("Licence", vec![
-                Big("Mango Studio needs no account.".into()),
+                Big("Chaotic Mango Studio needs no account.".into()),
                 txt("It is free software: you can redistribute it and/or modify it under the terms"),
-                txt("of the GNU General Public License, version 3 or (at your option) any later version."),
+                txt("of the GNU Affero General Public License, version 3 or (at your option) any later version."),
+                txt("Upstream Mango and Lemon code stays under the GNU GPL, version 3 or later."),
                 txt("It comes with ABSOLUTELY NO WARRANTY. Licence: https://www.gnu.org/licenses/"),
                 txt("No registration, no online services, no usage data."),
             ]),
