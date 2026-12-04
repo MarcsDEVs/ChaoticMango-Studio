@@ -26,3 +26,6 @@ android/local.properties
 
 # Local offline dependency mirror (not source)
 /vendor-offline/
+
+# Mango upstream analysis reports (tools/sync-mango.sh); keep them local.
+upstream-reports/

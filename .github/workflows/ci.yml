@@ -1,5 +1,5 @@
-# Builds and tests Lemon Studio on Windows, Linux and macOS for every push to main and every pull request, so a change
-# that breaks any platform shows up before it is merged.
+# Builds and tests Chaotic Mango Studio on Windows and Linux for every push to main and every pull request, so a change
+# that breaks either supported platform shows up before it is merged. Android and macOS are not supported here.
 name: CI
 
 on:
@@ -27,14 +27,12 @@ jobs:
             os: windows-latest
           - name: Linux
             os: ubuntu-24.04
-          - name: macOS
-            os: macos-latest
     steps:
       - uses: actions/checkout@v4
 
       # ALSA (audio output and MIDI input). The app loads Wayland, X11 and xkbcommon at run time, but Lemon Sampler built
       # on its own (the bundle step) links wayland-client through its file dialogs, so that needs the Wayland package.
-      # libclang: the time stretcher's bindings are generated at build time (the Windows image ships LLVM, the macOS one Xcode's).
+      # libclang: the time stretcher's bindings are generated at build time (the Windows image ships LLVM).
       - name: Install Linux packages
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libjack-jackd2-dev libwayland-dev libclang-dev pkg-config
@@ -50,48 +48,9 @@ jobs:
       - name: Bundle plugins
         run: cargo run -p bundle-plugins --locked
 
-      - name: Bundle the app
-        if: runner.os == 'macOS'
-        run: cargo run -p bundle-app --locked
-
       # Every platform's crates: the notices test lists them with an offline `cargo tree --target all`.
       - name: Fetch
         run: cargo fetch --locked
 
       - name: Test
         run: cargo test --workspace --locked
-
-  # The Android port (crates/os-android + os-app's lib): a check, so the mobile build cannot rot while
-  # desktop work lands. The APK itself is built by release.yml (and tools/android-dist.sh locally).
-  android:
-    name: Android arm64 + armv7 (check)
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      # The NDK (r28b) and its licence; the image's SDK provides the rest.
-      - name: Install the NDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.1.13356709" >/dev/null
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
-
-      - uses: Swatinem/rust-cache@v2
-
-      # Both ABIs the release ships: arm64 (aarch64) and 32-bit arm (armv7; its rust target is
-      # armv7-linux-androideabi, the NDK's clang wrapper is armv7a-linux-androideabi26-clang).
-      - name: Check
-        run: |
-          export TC=$ANDROID_HOME/ndk/28.1.13356709/toolchains/llvm/prebuilt/linux-x86_64
-          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TC/bin/aarch64-linux-android26-clang
-          export CC_aarch64_linux_android=$TC/bin/aarch64-linux-android26-clang
-          export CXX_aarch64_linux_android=$TC/bin/aarch64-linux-android26-clang++
-          export AR_aarch64_linux_android=$TC/bin/llvm-ar
-          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER=$TC/bin/armv7a-linux-androideabi26-clang
-          export CC_armv7_linux_androideabi=$TC/bin/armv7a-linux-androideabi26-clang
-          export CXX_armv7_linux_androideabi=$TC/bin/armv7a-linux-androideabi26-clang++
-          export AR_armv7_linux_androideabi=$TC/bin/llvm-ar
-          unset CPATH BINDGEN_EXTRA_CLANG_ARGS C_INCLUDE_PATH CPLUS_INCLUDE_PATH
-          cargo check --workspace --target aarch64-linux-android --locked
-          cargo check --workspace --target armv7-linux-androideabi --locked

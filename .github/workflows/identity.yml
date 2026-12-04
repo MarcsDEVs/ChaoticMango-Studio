@@ -1,0 +1,27 @@
+# Fails when main is reset to the pure Mango branch (or when an upstream sync rewrites
+# the README/LICENSE/NOTICE). This is a tripwire, not a protection: it makes a regression
+# visible instead of silent. See docs/UPSTREAM_SYNC.md.
+name: Identity
+
+on:
+  push:
+    branches: [main, chaotic-main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  identity:
+    name: Chaotic Mango identity
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check identity files
+        run: tools/check-identity.sh
+      - name: Check the docs still describe Chaotic Mango
+        run: |
+          if grep -q "Mango Studio is a free and open-source" README.md && ! grep -q "Chaotic Mango Studio" README.md; then
+            echo "README looks like the pure Mango README" >&2
+            exit 1
+          fi
+          grep -q "Frankenstein" README.md
+          grep -q "AGPL-3.0-or-later" README.md

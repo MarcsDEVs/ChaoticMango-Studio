@@ -57,6 +57,13 @@ Updated 2026-12-03 (late)
   Nebula, Convolver. The AGPL LYNX pack (44 exports: 11 VST3, 28 CLAP-only, 5 unbuilt) is the
   optional external path for Tier 3/4; it is not a core dependency.
 
+- **Upstream regression guard** — `tools/sync-mango.sh` analyzes new Mango commits without
+  merging (patch report, protected identity paths, `.mango-baseline`); `tools/check-identity.sh`
+  verifies the Chaotic Mango README/AGPL/NOTICE; `tools/publish.sh` refuses a dirty or foreign
+  tree, requires `--force` to overwrite `main`, verifies the remote after pushing, and tags the
+  published commit. The Identity CI workflow fails if `main` is reset to pure Mango. Workflow and
+  recovery steps: `UPSTREAM_SYNC.md`.
+
 ## Left
 
 ### M3/M6 — plugin matrix

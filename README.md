@@ -245,6 +245,10 @@ Tracked on [Lemon Studio Discord](https://discord.gg/yC2uCuGs3M) (original proje
 3. No network in CI — all deps in `vendor-offline/`; `cargo vendor --locked vendor-offline` to update.
 4. Add watermark header to new files (`cargo test -p watermark` enforces).
 5. Run `cargo test --workspace --locked --offline` locally.
+6. Never pull `origin/main` (pure Mango) into this branch. Analyze new upstream commits
+   with `tools/sync-mango.sh`, integrate the patches by hand, then publish with
+   `tools/publish.sh --force --tag`. See `docs/UPSTREAM_SYNC.md`; the identity CI job
+   makes a reset to pure Mango red instead of silent.
 
 ---
 
