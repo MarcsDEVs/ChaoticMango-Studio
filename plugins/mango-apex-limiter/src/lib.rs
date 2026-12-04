@@ -104,10 +104,12 @@ impl ClapPlugin for ApexLimiter {
         ClapFeature::Stereo,
         ClapFeature::Mastering,
     ];
+    const CLAP_MANUAL_URL: Option<&'static str> = None;
+    const CLAP_SUPPORT_URL: Option<&'static str> = None;
 }
 
 impl Vst3Plugin for ApexLimiter {
-    const VST3_CLASS_ID: [u8; 16] = *b"MApexLimiter001";
+    const VST3_CLASS_ID: [u8; 16] = *b"MApexLimiter0001";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] =
         &[Vst3SubCategory::Fx, Vst3SubCategory::Mastering];
 }

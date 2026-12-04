@@ -42,14 +42,14 @@ impl Default for ApexParams {
 unsafe impl Params for ApexParams {
     fn param_map(&self) -> Vec<(String, ParamPtr, String)> {
         vec![
-            ("threshold", self.threshold.as_ptr(), String::new()),
-            ("ceiling", self.ceiling.as_ptr(), String::new()),
-            ("attack", self.attack.as_ptr(), String::new()),
-            ("release", self.release.as_ptr(), String::new()),
-            ("makeup", self.makeup.as_ptr(), String::new()),
-            ("mix", self.mix.as_ptr(), String::new()),
-            ("lookahead", self.lookahead.as_ptr(), String::new()),
-            ("style", self.style.as_ptr(), String::new()),
+            ("threshold".to_string(), self.threshold.as_ptr(), String::new()),
+            ("ceiling".to_string(), self.ceiling.as_ptr(), String::new()),
+            ("attack".to_string(), self.attack.as_ptr(), String::new()),
+            ("release".to_string(), self.release.as_ptr(), String::new()),
+            ("makeup".to_string(), self.makeup.as_ptr(), String::new()),
+            ("mix".to_string(), self.mix.as_ptr(), String::new()),
+            ("lookahead".to_string(), self.lookahead.as_ptr(), String::new()),
+            ("style".to_string(), self.style.as_ptr(), String::new()),
         ]
     }
 

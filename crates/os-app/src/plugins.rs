@@ -688,7 +688,8 @@ pub fn builtin_effects() -> Vec<Available> {
     static LYNX_FX: OnceLock<Option<Arc<os_clap::Library>>> = OnceLock::new();
     static LOMM: OnceLock<Option<Arc<os_clap::Library>>> = OnceLock::new();
     static FACET_EQ: OnceLock<Option<Arc<os_clap::Library>>> = OnceLock::new();
-    const N: usize = FILE_MAPPED.len() + LINKED_EFFECTS.len() + 1;
+    static APEX_LIMITER: OnceLock<Option<Arc<os_clap::Library>>> = OnceLock::new();
+    const N: usize = FILE_MAPPED.len() + LINKED_EFFECTS.len() + 2;
     static LIBS: [OnceLock<Option<Arc<os_clap::Library>>>; N] = [const { OnceLock::new() }; N];
     let entries: [*const std::ffi::c_void; N] = [
         &lemon_parametric_eq_2::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
@@ -718,8 +719,9 @@ pub fn builtin_effects() -> Vec<Available> {
         &lemon_formula_controller::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
         &mango_master::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
         &mango_facet_eq::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
+        &mango_apex_limiter::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
     ];
-    let names = FILE_MAPPED.into_iter().chain(LINKED_EFFECTS).chain(["Mango Facet EQ"]);
+    let names = FILE_MAPPED.into_iter().chain(LINKED_EFFECTS).chain(["Mango Facet EQ", "Mango Apex Limiter"]);
     let mut v: Vec<Available> = LIBS
         .iter()
         .zip(entries)
@@ -785,6 +787,11 @@ pub fn builtin_effects() -> Vec<Available> {
         &FACET_EQ,
         &mango_facet_eq::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
         "Mango Facet EQ",
+    ));
+    v.extend(linked(
+        &APEX_LIMITER,
+        &mango_apex_limiter::LINKED_CLAP_ENTRY as *const _ as *const std::ffi::c_void,
+        "Mango Apex Limiter",
     ));
     v
 }

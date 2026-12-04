@@ -2539,6 +2539,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mango-apex-limiter"
+version = "0.6.1"
+dependencies = [
+ "nih_plug",
+ "os-plugkit",
+ "os-ui",
+]
+
+[[package]]
 name = "mango-beat"
 version = "0.6.1"
 dependencies = [
@@ -3644,6 +3653,7 @@ dependencies = [
  "lemon-wavetable",
  "libc",
  "mango-amen",
+ "mango-apex-limiter",
  "mango-beat",
  "mango-beepmap",
  "mango-bitinvader",
