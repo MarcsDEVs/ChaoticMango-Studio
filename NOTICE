@@ -1,0 +1,134 @@
+Chaotic Mango Studio — provenance and licensing
+===============================================
+
+Chaotic Mango Studio is a private, modified fork of Mango Studio, itself a fork of
+Lemon Studio. It is built from the pinned upstream revisions listed below.
+Almost all of the code, design and documentation comes from those projects;
+their copyright lines and SPDX identifiers stay in every file their authors
+wrote.
+
+This is a "Frankenstein" DAW — a deliberate fusion of multiple **clean-room
+reimplementations** of FL Studio's plugins, engines, and workflows from
+multiple independent upstream projects. No proprietary code, assets, or presets
+are copied. The only exception is **Mango Spectral**, which uses the **real
+Vital VST3 editor/skin** built from the GPLv3 source, rebranded to avoid
+trademark issues.
+
+Combined-work licence
+---------------------
+
+The combined work — Chaotic Mango's modifications and the assembled program —
+is distributed under the GNU Affero General Public License, version 3 or (at
+your option) any later version. The full text is in LICENSE.
+
+Upstream code is received under the GNU General Public License, version 3 or
+later. GPLv3 section 13 permits combining it with AGPLv3 code and conveying
+the result under AGPLv3; the upstream sources remain available from their
+authors under GPLv3. The GPLv3 text is kept in LICENSE-GPL-3.0.txt so every
+recipient has both licences.
+
+Third-party components keep their own copyright and licences. Their notices
+and licence texts are in THIRD-PARTY-NOTICES.txt. Proprietary plugins are not
+part of this repository and are never redistributed with it.
+
+Upstream revisions
+------------------
+
+  Mango Studio            apikun/Mango-Studio
+                          main 72d272b6abaa
+
+  Lemon Studio            ItsAlphaNeon/Lemon-Studio
+                          main c8f404f85d0f
+                          ml-bugfixes f8230e017747 (local fork)
+
+  ML Studio               Dorfhaus/ML-Studio (private), local c5bc223489ce
+                          MrPhipps/ML-Studio, 8954348a7cfe
+                          Phoenixbeatz508/Lemon-Studio-Michael-Lane-Edition, 4502de6f219d
+
+  JL Studio               JaviLabarumDJ/JL-Studio
+                          jl-studio 1dd2135e4f27
+
+  LYNX SHARE              Ka1-S/LYNX-SHARE
+                          main 96716c17516c (reference only; no code merged)
+
+  LMMS                    LMMS/lmms
+                          master 8996951c0b03 (integration reference)
+
+  ZynAddSubFX             zynaddsubfx/zynaddsubfx
+                          master c379439e41b3
+                          LMMS/zynaddsubfx 66a42efcc72d (fix reference)
+
+  Vital                   mtytel/vital
+                          main 636ca0ef517a
+
+  FL Studio file format   Monad.FLTools / FLP documentation (cited in source)
+
+Vital / Mango Spectral and JUCE
+-------------------------------
+
+Mango Spectral is built from Vital, Copyright (C) 2013-2026 Matt Tytel and the
+Vital contributors, distributed under the GNU General Public License, version 3
+or later (third_party/vital/LICENSE). The default plugin is the **real Vital
+JUCE editor/skin**, rebranded **Mango Spectral**; the Vital/Vital Audio/Tytel
+names are not used, no Vital factory presets are redistributed, and the online
+account/cloud paths are disabled. JUCE is GPL-3.0-or-later; libcurl is used by
+the upstream code. These stay under their own licences. The build recipe and
+local patch are in `tools/build-mango-spectral-vst3.sh` and
+`tools/patches/vital-mango-spectral.patch`; the Vital source tree is the
+reference at `third_party/vital` (not vendored in the main source tree).
+
+ZynAddSubFX and linked libraries
+--------------------------------
+
+Mango Zyn links ZynAddSubFX's upstream DSP, Copyright (C) 2002-2026 Nasca
+Octavian Paul and the ZynAddSubFX contributors, distributed under the GNU
+General Public License, version 2 or later (its COPYING is kept in
+third_party/zynaddsubfx/COPYING). It also links FFTW (GPL-2.0-or-later),
+Mini-XML (LGPL-2.1-or-later) and liblo (LGPL-2.1-or-later). These libraries are
+not relicensed by Chaotic Mango; their own notices and source offers apply.
+The C ABI bridge in third_party/zyn-bridge is Chaotic Mango code.
+
+LMMS clean-room ports
+----------------------
+
+The LMMS-derived plugins (BitInvader, LB302, Vibed, Organic, NES, Game Boy, SID,
+Stk Mallets, Monstro, Xpressive, and 9 effect families) are **original Rust
+behaviour ports** with native-style editors. No LMMS code, artwork, or preset
+files are copied. The classification and integration notes are in
+`docs/integration/LMMS_LYNX_INTEGRATION.md`.
+
+LYNX SHARE ports
+----------------
+
+The LYNX effect families (Distructor, Echo Suite, Dynamics Suite, Reverb) are
+original engine-family ports as `mango-lynx-fx`. Project opening and plugin
+triage are queued; see `docs/integration/LYNX_PROJECT_COMPAT.md` and
+`docs/integration/LYNX_PLUGIN_TRIAGE.md`.
+
+Lemon Studio forks (JL / ML / Lemon)
+------------------------------------
+
+Ported samplers, synths, and effects keep their original copyright lines and
+source notices. The exact-duplicate policy and reuse notes are in
+`docs/integration/PLUGIN_REUSE_STUDY.md`.
+
+Android
+-------
+
+Android scaffolding follows **honeydew** (daijro/honeydew, GPL-3.0): gradle,
+NativeActivity, APK build flow. Credited in THIRD-PARTY-NOTICES.txt.
+
+Trademarks
+----------
+
+FL Studio® is a trademark of Image-Line Software. Mango Studio, Lemon Studio,
+Chaotic Mango, and the synth codenames are independent projects and are not
+affiliated with or endorsed by Image-Line, ZynAddSubFX's authors, or Vital's
+authors.
+
+---
+
+Maintained by [MarcsDEVs](https://github.com/MarcsDEVs). The original Mango
+Studio work, Android port, and visual identity remain credited in README.md.
+All upstream copyright lines and SPDX identifiers stay in every file their
+authors wrote.

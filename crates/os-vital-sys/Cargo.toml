@@ -1,0 +1,9 @@
+[package]
+name = "os-vital-sys"
+description = "Chaotic Mango's Vital headless C ABI (spike)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "os_vital_sys"

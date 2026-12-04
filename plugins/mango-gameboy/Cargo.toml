@@ -1,0 +1,13 @@
+[package]
+name = "mango-gameboy"
+description = "Mango Game Boy: standalone wrapper for the Mango Chip gameboy engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", default-features = false, features = ["vst3"] }
+mango-chip = { path = "../mango-chip" }

@@ -1,0 +1,17 @@
+[package]
+name = "mango-lynx-fx"
+description = "Mango LYNX FX: native engines inspired by LYNX SHARE's distortion, echo, dynamics and reverb families"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+linked = []
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", default-features = false, features = ["vst3"] }
+os-plugkit = { path = "../../crates/os-plugkit" }
+os-ui = { path = "../../crates/os-ui" }

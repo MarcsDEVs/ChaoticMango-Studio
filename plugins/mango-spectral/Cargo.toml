@@ -1,0 +1,19 @@
+[package]
+name = "mango-spectral"
+description = "Vital: the Vital synthesizer's headless DSP with a native host wrapper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+linked = []
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", default-features = false, features = ["vst3"] }
+os-vital-sys = { path = "../../crates/os-vital-sys" }
+os-plugkit = { path = "../../crates/os-plugkit" }
+os-ui = { path = "../../crates/os-ui" }
+serde_json = "1"

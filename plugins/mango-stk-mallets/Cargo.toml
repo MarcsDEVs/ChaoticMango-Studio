@@ -1,0 +1,17 @@
+[package]
+name = "mango-stk-mallets"
+description = "Mango Stk Mallets: native modal, tube-bell and banded-waveguide percussion inspired by LMMS Mallets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+linked = []
+
+[dependencies]
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", default-features = false, features = ["vst3"] }
+os-plugkit = { path = "../../crates/os-plugkit" }
+os-ui = { path = "../../crates/os-ui" }

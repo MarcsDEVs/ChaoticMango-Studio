@@ -1,0 +1,12 @@
+[package]
+name = "os-zyn-sys"
+description = "Chaotic Mango's ZynAddSubFX C ABI: upstream DSP built as static libraries and a small Rust wrapper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "os_zyn_sys"
+
+[build-dependencies]
+cc = "1"
