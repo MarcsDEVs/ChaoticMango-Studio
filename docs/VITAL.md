@@ -113,3 +113,26 @@ frames, so a 256-frame block works. The full JSON state (`saveToJson`/`loadFromJ
 
 If this path cannot keep presets/state and audio bit-compatible within the agreed timebox, the
 documented fallback is hosting the official VST3; that has not been used.
+
+## Host-side editor compatibility (2026-12-04)
+
+The real VST3 editor is hosted by `os-vst3` and embedded in the app's X11/Windows editor
+frame. What the host does for Vital specifically:
+
+- **Content scale after attach.** `IPlugViewContentScaleSupport::set_scale_factor` is called
+  before the view is attached (so the editor opens at its final DPI size) and again after attach,
+  because JUCE editors such as Vital may only take the scale once they have a native window.
+  The call is absolute, not a second scaling step.
+- **Resize support.** `IPlugView::canResize` is honored: a resizable editor gets frame edges and a
+  maximize/restore button. `resize_editor` calls `checkSizeConstraint` first, so Vital's fixed
+  aspect ratio and minimum size are respected.
+- **Fit to the work area.** On Linux, a freshly opened resizable editor larger than the monitor's
+  work area is shrunk to fit before the frame is fitted to it (`fit_resizable`/`fit_in`).
+- **Focus.** The plugin editor is an X11 child window; a click gives it the keyboard, and
+  `focus_main` returns the keyboard to the app when a frame closes or the main window is clicked.
+- **Scale.** X11 frames share the main window's scale when the app has an X11 owner; a native
+  Wayland main window uses the X server's scale because the compositor scales XWayland surfaces.
+
+Known limitations: the VST3 editor is an X11 window (no native Wayland embedding), the frame is
+not scrollable, and an editor whose minimum size is larger than the monitor will still overflow.
+Maximize/restore is the escape hatch.

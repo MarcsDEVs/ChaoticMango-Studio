@@ -553,6 +553,9 @@ pub struct PendingView {
     view: Option<VstPtr<dyn IPlugView>>,
     /// The parent window, as an address.
     parent: usize,
+    /// Device pixels per editor unit, applied again after attach for editors that only take it
+    /// once they have a native window.
+    scale: f32,
     attached: bool,
 }
 
@@ -566,6 +569,11 @@ impl os_host::PendingEditor for PendingView {
             if v.attached(self.parent as *mut c_void, PLATFORM_TYPE.as_ptr()) != kResultOk {
                 v.set_frame(std::ptr::null_mut());
                 return Err("the plug-in refused the editor window".into());
+            }
+        }
+        if self.scale > 0.0 && !cfg!(target_os = "macos") {
+            if let Some(s) = v.cast::<dyn IPlugViewContentScaleSupport>() {
+                unsafe { s.set_scale_factor(self.scale) };
             }
         }
         self.attached = true;
@@ -1205,6 +1213,14 @@ impl Plugin {
                 return Err("the plug-in refused the editor window".into());
             }
         }
+        // Some JUCE editors (Vital among them) only apply the content scale once they have a
+        // native window. Re-apply it after attach; the call is absolute, so this is not a
+        // second scaling step, it just makes the editor open at its final DPI size.
+        if scale > 0.0 && !cfg!(target_os = "macos") {
+            if let Some(s) = view.cast::<dyn IPlugViewContentScaleSupport>() {
+                unsafe { s.set_scale_factor(scale) };
+            }
+        }
         Ok(self.take_view(view))
     }
 
@@ -1215,6 +1231,7 @@ impl Plugin {
         Ok(PendingView {
             view: Some(view),
             parent: parent as usize,
+            scale,
             attached: false,
         })
     }
