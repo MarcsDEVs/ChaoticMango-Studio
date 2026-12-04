@@ -35,7 +35,7 @@ pub const PRESET_LABELS: [&str; 7] = [
     "POWER UP",
     "HIT/HURT",
     "JUMP",
-    "BLIT/SELECT",
+    "BLIP/SELECT",
 ];
 
 /// The section cards: a caption and the sliders each holds (ids of `params::SLIDER_IDS`).

@@ -490,6 +490,19 @@ impl Window {
             }
             return;
         }
+        for i in 0..MODS.len() {
+            let option = Rect::new(
+                MODE_PANEL.x + 12.0,
+                MODE_PANEL.y + 126.0 + i as f32 * 42.0,
+                MODE_PANEL.w - 24.0,
+                36.0,
+            );
+            if option.contains(x, y) {
+                self.vals().edit_plain("o23mo", i as f32);
+                self.dirty = true;
+                return;
+            }
+        }
         if MODE_HIT.contains(x, y) {
             self.cycle("o23mo", MODS.len(), right);
             self.dirty = true;

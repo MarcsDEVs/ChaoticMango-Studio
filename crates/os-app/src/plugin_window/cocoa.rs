@@ -838,6 +838,10 @@ impl Frame {
         self.to_screen(0.0, 0.0)
     }
 
+    /// The work-area clamp is a no-op on macOS for now (the Cocoa frame already follows the
+    /// visible frame in `place`); kept so the app can call it on every platform.
+    pub fn move_into_work_area(&self) {}
+
     /// Moves the frame's top-left to screen point `at` (screen px).
     fn place(&self, at: (i32, i32)) {
         let p = from_px(self.mtm, at, self.main_scale());

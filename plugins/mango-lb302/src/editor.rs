@@ -215,8 +215,10 @@ impl Window {
                 if let Some(wave) = WAVE_SLOTS[i] {
                     self.vals().edit_plain("wave", wave as f32);
                     self.dirty = true;
+                    return;
                 }
-                return;
+                // A disabled slot: no parameter, so let the click do nothing (and do not
+                // swallow a later control that happens to overlap the same point).
             }
         }
         for &(id, _, cx, cy, r) in &KNOBS {

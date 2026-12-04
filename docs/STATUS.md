@@ -15,6 +15,21 @@ Updated 2026-12-04
 
 ## Done
 
+- **UI/text/button pass** — `os_ui::text_center` now condenses and clips labels to their box;
+  LMMS/LYNX FX labels no longer overlap; Vibed's string/octave/excitation/impulse/smooth/normalize/
+  power selectors are wired to real parameters and DSP; Zyn repaints on host changes, its volume
+  hit zone is the knob, and off-screen cells are not clickable; Spectral has the same viewport
+  guard and its BPM text no longer collides with MASTER; Monstro's four modulation-mode rows are
+  individually clickable; Amen's wheel respects UI scale and its macro labels clear the knobs;
+  LOMM's title and tabs no longer overlap; DirectWave captions clear the buttons; BitInvader's dead
+  SMOOTH button is gone; Sfxr says BLIP/SELECT; LB302's disabled wave slots no longer swallow
+  clicks; LMMS FX SPARE knobs are inert.
+- **VST3 editor compatibility (Vital/Mango Spectral)** — the host now applies the editor's real
+  reported size before fitting (the previous 560x437 provisional frame could clip a 1400x820
+  Vital editor), clamps the frame to the work area after the real size is known, applies content
+  scale after attach for JUCE editors, follows the size `resize_editor` accepts immediately,
+  and keeps a 640x480 fallback instead of collapsing to 0x0 when `getSize` is not ready.
+  `docs/VITAL.md` records the remaining limits (X11 child window, no scrolling).
 - **Mango Studio credit** — README, NOTICE, THIRD-PARTY-NOTICES and the About page now name
   Mango Studio (apikun, Artig3nce and contributors) as the direct base, under
   GPL-3.0-or-later, with Lemon Studio (ItsAlphaNeon) as its upstream. The app and built-in

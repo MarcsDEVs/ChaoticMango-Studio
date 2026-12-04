@@ -39,7 +39,6 @@ const PINK: Color = Color::rgb(0xff91d2);
 const PINK_DARK: Color = Color::rgb(0x762753);
 const PAD: Color = Color::rgb(0x2b333e);
 const PAD_ON: Color = Color::rgb(0x4b3720);
-const PAD_OFF: Color = Color::rgb(0x212831);
 const LED_YELLOW: Color = Color::rgb(0xffcf5c);
 const LED_GREEN: Color = Color::rgb(0x8add72);
 
@@ -67,7 +66,7 @@ const WAVE_H: f32 = 44.0;
 const WAVE_GAP: f32 = 8.0;
 const INTERP_RECT: Rect = Rect::new(190.0, 374.0, 172.0, 22.0);
 const NORMALIZE_RECT: Rect = Rect::new(380.0, 374.0, 172.0, 22.0);
-const WAVE_NAMES: [&str; 7] = ["SINE", "TRI", "SAW", "SQUARE", "NOISE", "USER", "SMOOTH"];
+const WAVE_NAMES: [&str; 6] = ["SINE", "TRI", "SAW", "SQUARE", "NOISE", "USER"];
 const INVADER: [&str; 8] = [
     "00100000100",
     "00010001000",
@@ -210,10 +209,8 @@ impl Window {
     fn down(&mut self, x: f32, y: f32) {
         for (i, _) in WAVE_NAMES.iter().enumerate() {
             if wave_rect(i).contains(x, y) {
-                if i < WAVE_NAMES.len() - 1 {
-                    self.vals().edit_plain("wave", i as f32);
-                    self.dirty = true;
-                }
+                self.vals().edit_plain("wave", i as f32);
+                self.dirty = true;
                 return;
             }
         }
@@ -461,15 +458,8 @@ fn paint_length(c: &mut Canvas, length: usize) {
 fn paint_waves(c: &mut Canvas, wave: i32) {
     for (i, name) in WAVE_NAMES.iter().enumerate() {
         let r = wave_rect(i);
-        let active = i < WAVE_NAMES.len() - 1 && i as i32 == wave;
-        let disabled = i == WAVE_NAMES.len() - 1;
-        let fill = if active {
-            PAD_ON
-        } else if disabled {
-            PAD_OFF
-        } else {
-            PAD
-        };
+        let active = i as i32 == wave;
+        let fill = if active { PAD_ON } else { PAD };
         c.fill_rrect(r, 6.0, fill);
         c.stroke_rrect(
             r,
@@ -488,8 +478,6 @@ fn paint_waves(c: &mut Canvas, wave: i32) {
         let icon = Rect::new(r.x + 9.0, r.y + 8.0, r.w - 18.0, r.h - 16.0);
         let color = if active {
             AMBER_LIGHT
-        } else if disabled {
-            Color::rgb(0x4a5360)
         } else {
             Color::rgb(0xaab5c1)
         };

@@ -1748,6 +1748,10 @@ impl Plugins {
         if h.link.is_none() {
             fit_resizable(&w, &h.plugin, size, k);
         }
+        // The frame was created at the provisional 560x437 position. Now that the real editor size
+        // is known, keep the frame on the monitor's work area (Vital's 1400x820 editor otherwise
+        // starts centred as a 560x437 window and hangs off the screen).
+        w.move_into_work_area();
         // On top: the app stacks it above its other windows (`State::raise`), and a new child window starts below
         // the open ones.
         w.raise();
@@ -2048,7 +2052,12 @@ impl Plugins {
                             let k = w.scale();
                             let px = |v: u32| (v as f32 * k).round().max(1.0) as u32;
                             if let Ok(mut p) = h.plugin.lock() {
-                                p.resize_editor(px(*ew), px(*eh));
+                                // The editor may constrain the requested size (Vital keeps its
+                                // aspect ratio). Follow the accepted size now: waiting for the
+                                // next idle leaves the native area smaller than the JUCE window.
+                                if let Some((rw, rh)) = p.resize_editor(px(*ew), px(*eh)) {
+                                    w.set_editor_size((rw as f32 / k, rh as f32 / k));
+                                }
                             }
                             continue;
                         }
@@ -2201,26 +2210,34 @@ fn fit_resizable(
     let Ok(can) = plugin.lock().map(|p| p.can_resize_editor()) else {
         return;
     };
-    if !can {
-        return;
-    }
-    w.set_resizable(Some(crate::plugin_window::MIN_EDITOR));
-    #[cfg(target_os = "linux")]
-    {
-        let editor = (size.0 as f32 / scale, size.1 as f32 / scale);
-        let Some((ew, eh)) = w
-            .work_size()
-            .and_then(|room| crate::plugin_window::fit_in(editor, w.chrome(), room))
-        else {
-            return;
-        };
-        let px = |v: f32| (v * scale).round().max(1.0) as u32;
-        if let Ok(mut p) = plugin.lock() {
-            p.resize_editor(px(ew), px(eh));
+    // The frame was created at a provisional 560x437. The editor reported its real size: use it,
+    // whether or not the editor can be resized. Without this a 1400x820 Vital editor is drawn
+    // into a 560x437 area and most of its controls never reach the screen.
+    let editor = (size.0 as f32 / scale, size.1 as f32 / scale);
+    w.set_editor_size(editor);
+    if can {
+        w.set_resizable(Some(crate::plugin_window::MIN_EDITOR));
+        #[cfg(target_os = "linux")]
+        {
+            if let Some((ew, eh)) = w
+                .work_size()
+                .and_then(|room| crate::plugin_window::fit_in(editor, w.chrome(), room))
+            {
+                let px = |v: f32| (v * scale).round().max(1.0) as u32;
+                if let Ok(mut p) = plugin.lock() {
+                    // Follow the size the editor actually accepted at once, instead of waiting for
+                    // the next idle tick: the frame and the X11 area must grow with the editor.
+                    if let Some((rw, rh)) = p.resize_editor(px(ew), px(eh)) {
+                        w.set_editor_size((rw as f32 / scale, rh as f32 / scale));
+                    }
+                }
+            }
         }
+        #[cfg(not(target_os = "linux"))]
+        let _ = (size, scale);
     }
-    #[cfg(not(target_os = "linux"))]
-    let _ = (size, scale);
+    // Even a fixed-size editor is at least kept inside the monitor's work area.
+    w.move_into_work_area();
 }
 
 /// A Windows plugin's editor joining its window (`Opening`): taken in once it is in, the window closed (and said why) when

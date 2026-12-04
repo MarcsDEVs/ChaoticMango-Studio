@@ -677,6 +677,25 @@ impl FrameWindow {
         self.f.to_screen(BORDER + x, ay + y)
     }
 
+    /// Keeps the frame on the monitor's work area after its real editor size is known. The
+    /// provisional frame is centred at 560x437; a 1400x820 Vital editor would otherwise be
+    /// mapped from that top-left and hang off the screen.
+    pub fn move_into_work_area(&self) {
+        let (w, h) = self.f.state.borrow().size();
+        let k = self.f.scale.get();
+        let (pw, ph) = ((w * k).round() as i32, (h * k).round() as i32);
+        let at = self.f.top_left();
+        let center = (at.0 + pw / 2, at.1 + ph / 2);
+        let Some([x0, y0, x1, y1]) = work_area(&self.f.conn, center) else {
+            return;
+        };
+        let nx = at.0.min(x1 - pw).max(x0);
+        let ny = at.1.min(y1 - ph).max(y0);
+        if (nx, ny) != at {
+            self.f.place((nx, ny));
+        }
+    }
+
     /// Follows a new editor size (plugins may resize).
     pub fn set_editor_size(&self, editor: (f32, f32)) {
         if self.f.state.borrow().editor != editor {

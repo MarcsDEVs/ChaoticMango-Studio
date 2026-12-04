@@ -1034,7 +1034,7 @@ impl Window {
     fn run(mut self) {
         while let Some(input) = self.window.next() {
             match input {
-                Input::Expose => self.dirty = true,
+                Input::Expose | Input::Tick => self.dirty = true,
                 Input::Move { x, y } => self.moved(x / self.scale, y / self.scale),
                 Input::Down { x, y, btn, .. } => {
                     self.down(x / self.scale, y / self.scale, btn == Button::Right)
@@ -1072,8 +1072,9 @@ impl Window {
     }
 
     fn down(&mut self, x: f32, y: f32, reset: bool) {
-        // Master volume in the top bar.
-        if x >= W as f32 - 92.0 && y <= TOP_H {
+        // Master volume in the top bar: the knob itself, not the whole header corner.
+        let (vx, vy) = (x - (W as f32 - 58.0), y - 25.0);
+        if vx * vx + vy * vy <= 22.0 * 22.0 {
             self.dragging = Some(Drag::Volume { cy: 25.0, r: 17.0 });
             self.set_path("volume", knob_value(y, 25.0, 17.0));
             self.dirty = true;
@@ -1151,8 +1152,12 @@ impl Window {
         if params.is_empty() {
             return;
         }
+        let (top, bottom) = (self.content_top(), self.content_bottom());
         let hits = self.hits.clone();
-        if let Some(&(rect, index)) = hits.iter().find(|(r, _)| r.contains(x, y)) {
+        if let Some(&(rect, index)) = hits
+            .iter()
+            .find(|(r, _)| r.contains(x, y) && r.bottom() > top && r.y < bottom)
+        {
             let Some(p) = params.get(index) else { return };
             self.selected = Some(index);
             if p.is_toggle {
@@ -1533,7 +1538,7 @@ impl Window {
 
     fn paint_param(&mut self, x: f32, y: f32, w: f32, p: &crate::shared::Param, index: usize) {
         let cx = x + w * 0.5;
-        let cy = y + 30.0;
+        let cy = y + 36.0;
         let c = &mut self.canvas;
         let label = clip(&pretty(&p.path), 26);
         c.text_center(BOLD, Rect::new(x, y + 2.0, w, 12.0), TEXT, &label);

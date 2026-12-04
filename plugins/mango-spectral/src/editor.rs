@@ -706,9 +706,14 @@ impl Window {
             }
             return;
         }
-        // Knobs and switches in the scrolled section area.
+        // Knobs and switches in the scrolled section area. Hit rects outside the viewport
+        // must not react: they belong to rows that are scrolled out of sight.
+        let (top, bottom) = (self.content_top(), CONTENT_BOTTOM);
         let list: Vec<(Rect, usize)> = self.hits.clone();
-        if let Some(&(rect, index)) = list.iter().find(|(r, _)| r.contains(x, y)) {
+        if let Some(&(rect, index)) = list
+            .iter()
+            .find(|(r, _)| r.contains(x, y) && r.bottom() > top && r.y < bottom)
+        {
             let params = self.params();
             let Some(p) = params.get(index) else { return };
             if p.name.ends_with("_on") || p.name == "bypass" {
@@ -878,8 +883,8 @@ impl Window {
         if let Some(p) = params.iter().find(|p| p.name == "beats_per_minute") {
             c.text_right(
                 SMALL,
-                W as f32 - 120.0,
-                22.0,
+                W as f32 - 92.0,
+                38.0,
                 DIM,
                 &format!("{:.1} BPM", p.value()),
             );
@@ -1059,7 +1064,7 @@ impl Window {
 
     fn paint_param(&mut self, x: f32, y: f32, w: f32, p: &crate::shared::Param, index: usize) {
         let cx = x + w * 0.5;
-        let cy = y + 32.0;
+        let cy = y + 38.0;
         let c = &mut self.canvas;
         let name = pretty(&p.name);
         let label = clip(&name, 24);

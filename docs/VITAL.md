@@ -123,6 +123,9 @@ frame. What the host does for Vital specifically:
   before the view is attached (so the editor opens at its final DPI size) and again after attach,
   because JUCE editors such as Vital may only take the scale once they have a native window.
   The call is absolute, not a second scaling step.
+- **Real size first.** The frame is created at a provisional 560x437 only to host the view; the
+  editor's reported size is applied before fitting, so a 1400x820 Vital editor is never drawn
+  into the provisional area (that was the "controls missing / not responsive" bug).
 - **Resize support.** `IPlugView::canResize` is honored: a resizable editor gets frame edges and a
   maximize/restore button. `resize_editor` calls `checkSizeConstraint` first, so Vital's fixed
   aspect ratio and minimum size are respected.

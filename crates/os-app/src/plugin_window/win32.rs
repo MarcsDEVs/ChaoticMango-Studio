@@ -364,6 +364,11 @@ impl FrameWindow {
         unsafe { apply_clip(self.hwnd, &self.state) };
     }
 
+    /// Cross-platform name for the work-area clamp used after a VST3/CLAP editor opens or resizes.
+    pub fn move_into_work_area(&self) {
+        self.move_into_workspace();
+    }
+
     /// Moves the docked window to where `to` puts it, given its rect in the parent's client area (physical px).
     fn place(&self, to: impl FnOnce([i32; 4]) -> (i32, i32)) {
         unsafe {

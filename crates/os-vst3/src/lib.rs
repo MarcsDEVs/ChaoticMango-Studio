@@ -1278,19 +1278,37 @@ impl Plugin {
     /// An editor that joined its window becomes the open one; its size in pixels.
     fn take_view(&mut self, view: VstPtr<dyn IPlugView>) -> (u32, u32) {
         let mut r = ViewRect::default();
-        unsafe { view.get_size(&mut r) };
+        let got = unsafe { view.get_size(&mut r) } == kResultOk
+            && r.right > r.left
+            && r.bottom > r.top;
+        // A view that cannot report a size yet must not collapse the frame to 0x0. Keep the size
+        // `resizeView` may already have supplied, or a sensible provisional one.
+        let fallback = if got {
+            None
+        } else {
+            self.shared.size.lock().ok().and_then(|s| *s)
+        };
         self.view = Some(view);
         self.editor = true;
-        if let Ok(mut s) = self.shared.size.lock() {
-            *s = None;
+        if got {
+            if let Ok(mut s) = self.shared.size.lock() {
+                *s = None;
+            }
         }
-        self.to_px(r.right - r.left, r.bottom - r.top)
+        let (w, h) = if got {
+            (r.right - r.left, r.bottom - r.top)
+        } else {
+            fallback.unwrap_or((640, 480))
+        };
+        self.to_px(w, h)
     }
 
     /// The editor's size in pixels (when open): what it asked for last, else what it reports.
     pub fn editor_size(&self) -> Option<(u32, u32)> {
         let v = self.view.as_ref()?;
-        if let Some((w, h)) = self.shared.size.lock().ok().and_then(|s| *s) {
+        // `resizeView` reports a new size once; take it, then fall back to `getSize` so a stale
+        // cached value can never win over the editor's current bounds.
+        if let Some((w, h)) = self.shared.size.lock().ok().and_then(|mut s| s.take()) {
             return Some(self.to_px(w, h));
         }
         let mut r = ViewRect::default();

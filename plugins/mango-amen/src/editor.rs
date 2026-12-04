@@ -43,7 +43,7 @@ const BOLD: Font = Font::new(11).bold();
 const TINY: Font = Font::new(8);
 
 const KNOB_R: f32 = 27.0;
-const KNOB_Y: f32 = 350.0;
+const KNOB_Y: f32 = 354.0;
 const KNOBS: [(&str, &str, f32); 4] = [
     ("amen", "AMEN", 150.0),
     ("break", "BREAK", 380.0),
@@ -190,8 +190,7 @@ impl Window {
     fn run(mut self) {
         while let Some(input) = self.window.next() {
             match input {
-                Input::Expose => self.dirty = true,
-                Input::Tick => self.dirty = true,
+                Input::Expose | Input::Tick => self.dirty = true,
                 Input::Down { x, y, btn, .. } => {
                     self.down(x / self.scale, y / self.scale, btn == Button::Right)
                 }
@@ -203,9 +202,16 @@ impl Window {
                         }
                     }
                 }
-                Input::Wheel { y, notches, .. } => {
-                    // The wheel over the sequencer walks the selected step's slice.
-                    if y >= GRID_Y - 12.0 && y <= GRID_Y + 2.0 * (PAD_H + ROW_GAP) {
+                Input::Wheel { x, y, notches } => {
+                    // The wheel over the sequencer walks the selected step's slice. Input
+                    // coordinates are device pixels; the grid constants are logical.
+                    let (x, y) = (x / self.scale, y / self.scale);
+                    let grid_right = GRID_X + 16.0 * (PAD_W + PAD_GAP);
+                    if x >= GRID_X
+                        && x <= grid_right
+                        && y >= GRID_Y - 12.0
+                        && y <= GRID_Y + 2.0 * (PAD_H + ROW_GAP)
+                    {
                         let step = notches.round() as i32;
                         if step != 0 {
                             self.adjust_slice(step.signum());
@@ -667,14 +673,14 @@ impl Window {
         let mut zones = Vec::new();
         {
             let c = &mut self.canvas;
-            let panel = Rect::new(20.0, 302.0, 960.0, 104.0);
+            let panel = Rect::new(20.0, 296.0, 960.0, 116.0);
             c.fill_rrect(panel, 6.0, Color::rgb(0x1a1a20));
             c.stroke_rrect(panel, 6.0, 1.0, BORDER);
-            c.text(TINY, 30.0, 312.0, FAINT, "PERFORMANCE MACROS");
+            c.text(TINY, 30.0, 302.0, FAINT, "PERFORMANCE MACROS");
             for (slot, (id, label, cx)) in KNOBS.iter().enumerate() {
                 let (n, text) = &values[slot];
                 let accent = if *id == "break" { BREAK } else { ACCENT };
-                c.text_center(BOLD, Rect::new(cx - 90.0, 316.0, 180.0, 14.0), TEXT, label);
+                c.text_center(BOLD, Rect::new(cx - 90.0, 310.0, 180.0, 14.0), TEXT, label);
                 paint_knob(c, *cx, KNOB_Y, KNOB_R, *n, text, accent);
                 c.text_center(
                     SMALL,
@@ -685,9 +691,9 @@ impl Window {
                 zones.push((
                     Rect::new(
                         cx - KNOB_R - 8.0,
-                        316.0,
+                        310.0,
                         (KNOB_R + 8.0) * 2.0,
-                        KNOB_R * 2.0 + 34.0,
+                        KNOB_R * 2.0 + 40.0,
                     ),
                     Hit::Knob(id),
                 ));

@@ -467,7 +467,7 @@ fn master_card(ui: &mut Ui, p: &Program) {
     knob(
         ui,
         MASTER_X[1],
-        MASTER_KNOB_Y + 46.0,
+        MASTER_KNOB_Y + 36.0,
         Field::Release,
         v(Field::Release),
         "RELEASE",
@@ -475,7 +475,7 @@ fn master_card(ui: &mut Ui, p: &Program) {
     knob(
         ui,
         MASTER_X[2],
-        MASTER_KNOB_Y + 46.0,
+        MASTER_KNOB_Y + 36.0,
         Field::Cut,
         v(Field::Cut),
         "CUTOFF",
@@ -483,7 +483,7 @@ fn master_card(ui: &mut Ui, p: &Program) {
     knob(
         ui,
         MASTER_X[3],
-        MASTER_KNOB_Y + 46.0,
+        MASTER_KNOB_Y + 36.0,
         Field::Res,
         v(Field::Res),
         "RESO",
@@ -568,8 +568,8 @@ fn zone_card(ui: &mut Ui, p: &Program, zone: usize) {
     let load = edges(
         KNOB_X[0] - 26.0,
         KNOB_X[0] + 26.0,
-        KNOB_Y + 28.0,
-        KNOB_Y + 46.0,
+        KNOB_Y + 42.0,
+        KNOB_Y + 60.0,
     );
     let kst = ui.state(load, &Target::Load);
     let ink = lemon::plug_button(ui.c, load, 5.0, kst);
@@ -578,8 +578,8 @@ fn zone_card(ui: &mut Ui, p: &Program, zone: usize) {
     let clear = edges(
         KNOB_X[1] - 26.0,
         KNOB_X[1] + 26.0,
-        KNOB_Y + 28.0,
-        KNOB_Y + 46.0,
+        KNOB_Y + 42.0,
+        KNOB_Y + 60.0,
     );
     let kst = ui.state(clear, &Target::Clear);
     let ink = lemon::plug_button(ui.c, clear, 5.0, kst);
@@ -588,8 +588,8 @@ fn zone_card(ui: &mut Ui, p: &Program, zone: usize) {
     let loop_r = edges(
         KNOB_X[2] - 30.0,
         KNOB_X[2] + 30.0,
-        KNOB_Y + 28.0,
-        KNOB_Y + 46.0,
+        KNOB_Y + 42.0,
+        KNOB_Y + 60.0,
     );
     let t = Target::Loop;
     let mut kst = ui.state(loop_r, &t);

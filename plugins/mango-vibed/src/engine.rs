@@ -53,6 +53,13 @@ pub struct Engine {
     pub volume: f32,
     pub vibrato_rate: f32,
     pub vibrato_depth: f32,
+    pub string: usize,
+    pub octave: i32,
+    pub wave: usize,
+    pub impulse: bool,
+    pub smooth: bool,
+    pub normalize: bool,
+    pub power: bool,
     rng: u32,
 }
 
@@ -71,6 +78,13 @@ impl Engine {
             volume: 0.8,
             vibrato_rate: 5.0,
             vibrato_depth: 0.0,
+            string: 0,
+            octave: 2,
+            wave: 0,
+            impulse: false,
+            smooth: false,
+            normalize: false,
+            power: true,
             rng: 0x9e37_79b9,
         }
     }
@@ -94,23 +108,72 @@ impl Engine {
         let Some(slot) = self.voices.iter().position(|v| !v.active) else {
             return;
         };
-        let hz = Self::note_hz(note);
+        if !self.power {
+            return;
+        }
+        let shift = (self.octave - 2) * 12;
+        let played = (i32::from(note) + shift).clamp(0, 127) as u8;
+        let hz = Self::note_hz(played);
         let len = (self.rate / hz).clamp(8.0, (MAX_DELAY - 4) as f32);
         let buf = &mut self.buffers[slot];
         let n = (len * 0.999) as usize;
         let pick = (self.pick.clamp(0.02, 0.98) * n as f32) as usize;
         let bright = (1.0 - self.brightness).clamp(0.0, 0.95);
+        let cycles = 1.0 + self.string as f32 * 0.15;
         let mut lp = 0.0f32;
         for i in 0..n {
             self.rng = self.rng.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             let white = (self.rng >> 9) as f32 / 4_194_304.0 - 1.0;
-            lp += (white - lp) * (1.0 - bright * 0.85);
+            let phase = (i as f32 / len * cycles).fract();
+            let raw = match self.wave {
+                0 => (phase * std::f32::consts::TAU).sin(),
+                1 => 1.0 - 4.0 * (phase - 0.5).abs(),
+                2 => 2.0 * phase - 1.0,
+                3 => {
+                    if phase < 0.5 {
+                        1.0
+                    } else {
+                        -1.0
+                    }
+                }
+                4 => white,
+                _ => {
+                    (phase * std::f32::consts::TAU).sin()
+                        + 0.5 * (phase * std::f32::consts::TAU * 2.0).sin()
+                        + 0.25 * (phase * std::f32::consts::TAU * 3.0).sin()
+                }
+            };
+            lp += (raw - lp) * (1.0 - bright * 0.85);
+            buf[i] = lp;
+        }
+        if self.impulse {
+            buf[..n].fill(0.0);
+            buf[pick.min(n - 1)] = 1.0;
+        }
+        if self.smooth {
+            let mut s = 0.0f32;
+            for v in buf.iter_mut().take(n) {
+                s += (*v - s) * 0.25;
+                *v = s;
+            }
+        }
+        let mut peak = 0.0f32;
+        if self.normalize {
+            for &v in buf.iter().take(n) {
+                peak = peak.max(v.abs());
+            }
+        }
+        for i in 0..n {
             let shape = if i < pick {
                 i as f32 / pick.max(1) as f32
             } else {
                 (n - i) as f32 / (n - pick).max(1) as f32
             };
-            buf[i] = lp * shape;
+            buf[i] = if peak > 1e-6 {
+                buf[i] / peak * shape
+            } else {
+                buf[i] * shape
+            };
         }
         // Clear the tail so stale audio from a previous note cannot ring in the loop.
         for v in buf.iter_mut().take(MAX_DELAY).skip(n) {
@@ -122,7 +185,8 @@ impl Engine {
         v.pos = (len as usize) % MAX_DELAY;
         v.len = len;
         v.target = len;
-        v.damp = 0.985 + self.damping.clamp(0.0, 1.0) * 0.0145;
+        let string_damp = self.string as f32 / 8.0 * 0.004;
+        v.damp = (0.985 + self.damping.clamp(0.0, 1.0) * 0.0145 + string_damp).min(0.9995);
         v.gain = velocity.clamp(0.0, 1.0);
         v.release = 1.0;
         v.active = true;
@@ -209,5 +273,29 @@ mod tests {
         let e = Engine::new(48_000.0);
         assert_eq!(e.buffers.len(), MAX_VOICES);
         assert!(e.buffers.iter().all(|b| b.len() == MAX_DELAY));
+    }
+
+    #[test]
+    fn power_off_is_silent() {
+        let mut e = Engine::new(48_000.0);
+        e.power = false;
+        e.note_on(60, 1.0);
+        let (mut l, mut r) = (vec![0.0; 1024], vec![0.0; 1024]);
+        e.process(&mut l, &mut r);
+        assert!(l.iter().all(|v| *v == 0.0));
+        assert!(r.iter().all(|v| *v == 0.0));
+    }
+
+    #[test]
+    fn every_excitation_wave_is_finite() {
+        for wave in 0..6 {
+            let mut e = Engine::new(48_000.0);
+            e.wave = wave;
+            e.note_on(60, 1.0);
+            let (mut l, mut r) = (vec![0.0; 1024], vec![0.0; 1024]);
+            e.process(&mut l, &mut r);
+            assert!(l.iter().all(|v| v.is_finite()), "wave {wave}");
+            assert!(l.iter().any(|v| v.abs() > 1e-6), "wave {wave} is silent");
+        }
     }
 }

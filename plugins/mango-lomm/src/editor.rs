@@ -521,9 +521,9 @@ impl Window {
     }
 
     fn down(&mut self, x: f32, y: f32, right: bool) {
-        if (20.0..W as f32 - 20.0).contains(&x) && (18.0..54.0).contains(&y) {
-            let p = ((x - 24.0) / 130.0) as usize;
-            if p < PAGES.len() && 24.0 + p as f32 * 130.0 <= x {
+        if (560.0..W as f32 - 20.0).contains(&x) && (18.0..54.0).contains(&y) {
+            let p = ((x - 560.0) / 130.0) as usize;
+            if p < PAGES.len() && 560.0 + p as f32 * 130.0 <= x {
                 self.page = p;
                 self.dirty = true;
                 return;
@@ -605,13 +605,14 @@ impl Window {
         c.text(TITLE, 24.0, 24.0, ACCENT, "LOMM");
         c.text(
             SMALL,
-            220.0,
-            30.0,
+            24.0,
+            46.0,
             DIM,
-            "full-range multiband up/down dynamics · native implementation",
+            "full-range multiband up/down dynamics",
         );
+        c.text(SMALL, 24.0, 58.0, DIM, "native implementation");
         for (i, name) in PAGE_NAMES.iter().enumerate() {
-            let r = Rect::new(24.0 + i as f32 * 130.0, 18.0, 122.0, 34.0);
+            let r = Rect::new(560.0 + i as f32 * 130.0, 18.0, 122.0, 34.0);
             c.fill_rrect(r, 5.0, if i == page { PAD_ON } else { PAD });
             c.stroke_rrect(r, 5.0, 1.0, Color::rgb(0x50505c));
             c.text_center(LABEL, r, if i == page { TEXT } else { DIM }, name);

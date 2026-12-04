@@ -377,6 +377,10 @@ impl Window {
     fn down(&mut self, x: f32, y: f32, right: bool) {
         let mode = self.mode;
         for (i, pos) in LAYOUTS[mode].iter().enumerate() {
+            // Empty slots are the plate's SPARE positions, not controls.
+            if LABELS[mode][i].is_empty() {
+                continue;
+            }
             let hit = match pos.kind {
                 Kind::Fader => {
                     Rect::new(pos.x - 18.0, pos.y - pos.r - 5.0, 36.0, pos.r * 2.0 + 10.0)

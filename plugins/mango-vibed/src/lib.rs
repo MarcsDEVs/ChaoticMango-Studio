@@ -38,6 +38,20 @@ pub struct VibedParams {
     pub vibrato_depth: FloatParam,
     #[id = "vol"]
     pub volume: FloatParam,
+    #[id = "string"]
+    pub string: IntParam,
+    #[id = "octave"]
+    pub octave: IntParam,
+    #[id = "wave"]
+    pub wave: IntParam,
+    #[id = "impulse"]
+    pub impulse: BoolParam,
+    #[id = "smooth"]
+    pub smooth: BoolParam,
+    #[id = "norm"]
+    pub normalize: BoolParam,
+    #[id = "power"]
+    pub power: BoolParam,
     pub live: Arc<LiveEdits>,
 }
 
@@ -64,6 +78,13 @@ impl Default for VibedParams {
             ),
             vibrato_depth: unit("Vibrato depth", 0.0),
             volume: unit("Volume", 0.8),
+            string: IntParam::new("String", 0, IntRange::Linear { min: 0, max: 8 }),
+            octave: IntParam::new("Octave", 2, IntRange::Linear { min: 0, max: 8 }),
+            wave: IntParam::new("Excitation", 0, IntRange::Linear { min: 0, max: 5 }),
+            impulse: BoolParam::new("Impulse", false),
+            smooth: BoolParam::new("Smooth", false),
+            normalize: BoolParam::new("Normalize", false),
+            power: BoolParam::new("Enable string", true),
             live: Arc::default(),
         }
     }
@@ -95,6 +116,13 @@ impl MangoVibed {
         e.vibrato_rate = self.params.vibrato_rate.value();
         e.vibrato_depth = self.params.vibrato_depth.value();
         e.volume = self.params.volume.value();
+        e.string = self.params.string.value().clamp(0, 8) as usize;
+        e.octave = self.params.octave.value().clamp(0, 8);
+        e.wave = self.params.wave.value().clamp(0, 5) as usize;
+        e.impulse = self.params.impulse.value();
+        e.smooth = self.params.smooth.value();
+        e.normalize = self.params.normalize.value();
+        e.power = self.params.power.value();
     }
 }
 

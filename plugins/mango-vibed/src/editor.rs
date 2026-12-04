@@ -198,6 +198,13 @@ impl Editor for VibedEditor {
             let Ok(canvas) = Canvas::new(size.0, size.1, scale) else {
                 return;
             };
+            let string = params.string.value().clamp(0, 8) as usize;
+            let octave = params.octave.value().clamp(0, 8) as usize;
+            let wave = params.wave.value().clamp(0, 5) as usize;
+            let impulse = params.impulse.value();
+            let power = params.power.value();
+            let smooth = params.smooth.value();
+            let normalize = params.normalize.value();
             Window {
                 window,
                 canvas,
@@ -208,13 +215,13 @@ impl Editor for VibedEditor {
                 context,
                 vals: None,
                 dragging: None,
-                string: 0,
-                octave: 2,
-                wave: 0,
-                impulse: false,
-                power: true,
-                smooth: false,
-                normalize: false,
+                string,
+                octave,
+                wave,
+                impulse,
+                power,
+                smooth,
+                normalize,
                 dirty: true,
             }
             .run();
@@ -304,6 +311,7 @@ impl Window {
         for i in 0..9 {
             let r = selector_rect(STR_X, STR_Y, i);
             if r.contains(x, y) {
+                self.vals().edit_plain("string", i as f32);
                 self.string = i;
                 self.dirty = true;
                 return;
@@ -312,6 +320,7 @@ impl Window {
         for i in 0..9 {
             let r = selector_rect(STR_X, OCT_Y, i);
             if r.contains(x, y) {
+                self.vals().edit_plain("octave", i as f32);
                 self.octave = i;
                 self.dirty = true;
                 return;
@@ -319,6 +328,7 @@ impl Window {
         }
         for i in 0..WAVE_NAMES.len() {
             if wave_rect(i).contains(x, y) {
+                self.vals().edit_plain("wave", i as f32);
                 self.wave = i;
                 self.dirty = true;
                 return;
@@ -326,21 +336,30 @@ impl Window {
         }
         if IMPULSE.contains(x, y) {
             self.impulse = !self.impulse;
+            let on = self.impulse;
+            self.vals()
+                .edit_plain("impulse", if on { 1.0 } else { 0.0 });
             self.dirty = true;
             return;
         }
         if SMOOTH.contains(x, y) {
             self.smooth = !self.smooth;
+            let on = self.smooth;
+            self.vals().edit_plain("smooth", if on { 1.0 } else { 0.0 });
             self.dirty = true;
             return;
         }
         if NORMALIZE.contains(x, y) {
             self.normalize = !self.normalize;
+            let on = self.normalize;
+            self.vals().edit_plain("norm", if on { 1.0 } else { 0.0 });
             self.dirty = true;
             return;
         }
         if POWER.contains(x, y) {
             self.power = !self.power;
+            let on = self.power;
+            self.vals().edit_plain("power", if on { 1.0 } else { 0.0 });
             self.dirty = true;
             return;
         }
@@ -378,6 +397,14 @@ impl Window {
 
     fn paint(&mut self) {
         self.dirty = false;
+        // Host automation and preset loads change the params; the selectors must follow.
+        self.string = self.params.string.value().clamp(0, 8) as usize;
+        self.octave = self.params.octave.value().clamp(0, 8) as usize;
+        self.wave = self.params.wave.value().clamp(0, 5) as usize;
+        self.impulse = self.params.impulse.value();
+        self.power = self.params.power.value();
+        self.smooth = self.params.smooth.value();
+        self.normalize = self.params.normalize.value();
         let knobs: Vec<(f32, String)> = KNOBS
             .iter()
             .map(|k| {
