@@ -11,10 +11,11 @@ Mango Studio (the direct base)
 ------------------------------
 
 Chaotic Mango Studio is built on **Mango Studio**, Copyright (C) 2026 apikun,
-Artig3nce and the Mango Studio contributors, distributed under the GNU General
-Public License, version 3 or later, and available at
-https://github.com/apikun/Mango-Studio. Mango Studio is itself a fork of Lemon
-Studio by ItsAlphaNeon (https://github.com/ItsAlphaNeon/Lemon-Studio).
+Artig3nce, thacer13, battlemountain2 and the Mango Studio contributors,
+distributed under the GNU General Public License, version 3 or later, and
+available at https://github.com/apikun/Mango-Studio. Mango Studio is itself a
+fork of Lemon Studio by ItsAlphaNeon
+(https://github.com/ItsAlphaNeon/Lemon-Studio).
 
 The Mango name, logo and mango look are by Artig3nce. The application, plugin,
 release and Android-port work is by apikun, with contributions from thacer13,

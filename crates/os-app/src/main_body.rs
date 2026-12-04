@@ -12,7 +12,9 @@ use std::time::{Duration, Instant};
 
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{DeviceEvent, DeviceId, ElementState, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::event::{
+    DeviceEvent, DeviceId, ElementState, MouseButton, MouseScrollDelta, WindowEvent,
+};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::ModifiersState;
 use winit::window::{CursorGrabMode, CursorIcon, ResizeDirection, Window, WindowId};
@@ -89,16 +91,26 @@ impl FrameLog {
     fn open() -> Option<FrameLog> {
         let path = std::env::var_os("OS_FRAMES")?;
         let file = std::fs::File::create(path).ok()?;
-        let mut log = FrameLog { out: std::io::BufWriter::new(file), start: Instant::now(), input: None };
+        let mut log = FrameLog {
+            out: std::io::BufWriter::new(file),
+            start: Instant::now(),
+            input: None,
+        };
         // Wall-clock start (Unix seconds), to line the log up with a script driving the app.
-        let unix = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+        let unix = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0.0, |d| d.as_secs_f64());
         log.line(format_args!("start {unix:.3}"));
         Some(log)
     }
 
     fn line(&mut self, text: std::fmt::Arguments) {
         use std::io::Write;
-        let _ = writeln!(self.out, "{:9.1} {text}", self.start.elapsed().as_secs_f64() * 1000.0);
+        let _ = writeln!(
+            self.out,
+            "{:9.1} {text}",
+            self.start.elapsed().as_secs_f64() * 1000.0
+        );
         // Flushed at once: the app may be killed rather than closed.
         let _ = self.out.flush();
     }
@@ -122,7 +134,11 @@ fn frame_interval(mhz: Option<u32>) -> Duration {
 /// animates no less than General ▸ Display ▸ Animation refresh rate allows (`smooth::frame_cap`; spec:
 /// ui/settings-choices.md "Display: Smoothing, Animation refresh rate, Transparent menus and windows (2026-10-16)").
 fn paced(frame: Duration, animating: bool) -> Duration {
-    if animating { frame.max(smooth::frame_cap()) } else { frame }
+    if animating {
+        frame.max(smooth::frame_cap())
+    } else {
+        frame
+    }
 }
 
 /// Shortest idle time after a frame. Windows hands out a window's WM_PAINT ahead of its child windows' and ahead of
@@ -149,7 +165,9 @@ fn screen_state(window: &Window) -> Option<((i32, i32), (i32, i32, i32, i32))> {
     use windows_sys::Win32::Foundation::{POINT, RECT};
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    let RawWindowHandle::Win32(h) = window.window_handle().ok()?.as_raw() else { return None };
+    let RawWindowHandle::Win32(h) = window.window_handle().ok()?.as_raw() else {
+        return None;
+    };
     let (mut p, mut r): (POINT, RECT) = unsafe { std::mem::zeroed() };
     unsafe {
         GetCursorPos(&mut p);
@@ -194,11 +212,21 @@ fn screen_state(_: &Window) -> Option<((i32, i32), (i32, i32, i32, i32))> {
 /// Move / resize the window to `rect` (left, top, right, bottom) in one call.
 #[cfg(windows)]
 fn set_rect(window: &Window, r: (i32, i32, i32, i32)) {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowPos, SWP_NOACTIVATE, SWP_NOZORDER};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos};
     use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
     if let Ok(h) = window.window_handle() {
         if let RawWindowHandle::Win32(h) = h.as_raw() {
-            unsafe { SetWindowPos(h.hwnd.get() as _, std::ptr::null_mut(), r.0, r.1, r.2 - r.0, r.3 - r.1, SWP_NOZORDER | SWP_NOACTIVATE) };
+            unsafe {
+                SetWindowPos(
+                    h.hwnd.get() as _,
+                    std::ptr::null_mut(),
+                    r.0,
+                    r.1,
+                    r.2 - r.0,
+                    r.3 - r.1,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                )
+            };
         }
     }
 }
@@ -226,7 +254,9 @@ impl Grab {
         use ResizeDirection::*;
         let (dx, dy) = (cursor.0 - self.cursor.0, cursor.1 - self.cursor.1);
         let (mut l, mut t, mut r, mut b) = self.rect;
-        let Some(e) = self.edge else { return (l + dx, t + dy, r + dx, b + dy) };
+        let Some(e) = self.edge else {
+            return (l + dx, t + dy, r + dx, b + dy);
+        };
         if matches!(e, West | NorthWest | SouthWest) {
             l = (l + dx).min(r - min.0);
         }
@@ -275,7 +305,10 @@ fn auto_density(h: f64) -> f64 {
 pub(crate) fn gui_scale(system: f64) -> f64 {
     let choice = prefs::choice(&prefs::MAIN_GUI_SCALING);
     if choice == "Auto" {
-        return system * auto_density(f64::from(SCREEN_H.load(std::sync::atomic::Ordering::Relaxed)));
+        return system
+            * auto_density(f64::from(
+                SCREEN_H.load(std::sync::atomic::Ordering::Relaxed),
+            ));
     }
     let pct = choice.strip_suffix('%').and_then(|p| p.parse::<f64>().ok());
     pct.map_or(system, |p| p / 100.0)
@@ -289,13 +322,21 @@ fn ui_scale(window: &Window) -> f64 {
 
 /// Device pixels per unit of the window system's own window places: points on macOS, pixels elsewhere (`layout`).
 fn place_k(scale: f64) -> f64 {
-    if cfg!(target_os = "macos") { scale } else { 1.0 }
+    if cfg!(target_os = "macos") {
+        scale
+    } else {
+        1.0
+    }
 }
 
 /// The main window's outer top-left and inner size in the window system's own units (`place_k`); `None` where a window
 /// has no position (Wayland).
 fn frame_of(window: &Window) -> Option<((i32, i32), (u32, u32))> {
-    let (p, s, k) = (window.outer_position().ok()?, window.inner_size(), place_k(window.scale_factor()));
+    let (p, s, k) = (
+        window.outer_position().ok()?,
+        window.inner_size(),
+        place_k(window.scale_factor()),
+    );
     let at = |v: i32| (f64::from(v) / k).round() as i32;
     let len = |v: u32| (f64::from(v) / k).round() as u32;
     Some(((at(p.x), at(p.y)), (len(s.width), len(s.height))))
@@ -308,7 +349,12 @@ fn screens(el: &ActiveEventLoop) -> Vec<[i32; 4]> {
             let (p, s, k) = (m.position(), m.size(), place_k(m.scale_factor()));
             let at = |v: f64| (v / k).round() as i32;
             let (x, y) = (at(f64::from(p.x)), at(f64::from(p.y)));
-            [x, y, x + at(f64::from(s.width)), y + at(f64::from(s.height))]
+            [
+                x,
+                y,
+                x + at(f64::from(s.width)),
+                y + at(f64::from(s.height)),
+            ]
         })
         .collect()
 }
@@ -362,7 +408,9 @@ impl Shell {
 
     /// Ends a held drag: the cursor shows again where the drag started, as if it never moved.
     fn unlock_cursor(&mut self, window: &Window) {
-        let Some((anchor, _)) = self.lock.take() else { return };
+        let Some((anchor, _)) = self.lock.take() else {
+            return;
+        };
         // Under a pointer lock this is where the cursor reappears once unlocked.
         let _ = window.set_cursor_position(winit::dpi::PhysicalPosition::new(anchor.0, anchor.1));
         if std::mem::take(&mut self.pointer_locked) {
@@ -376,7 +424,9 @@ impl Shell {
         let c = match self.edge {
             Some(ResizeDirection::East | ResizeDirection::West) => app::Cursor::EwResize,
             Some(ResizeDirection::North | ResizeDirection::South) => app::Cursor::NsResize,
-            Some(ResizeDirection::NorthWest | ResizeDirection::SouthEast) => app::Cursor::NwseResize,
+            Some(ResizeDirection::NorthWest | ResizeDirection::SouthEast) => {
+                app::Cursor::NwseResize
+            }
             Some(_) => app::Cursor::NeswResize,
             None => self.app.cursor(),
         };
@@ -408,7 +458,11 @@ impl Shell {
         let size = window.inner_size();
         let (w, h) = (f64::from(size.width), f64::from(size.height));
         let k = ui_scale(window);
-        let (l, r, b) = (f64::from(self.inset.0), f64::from(self.inset.2), f64::from(self.inset.3));
+        let (l, r, b) = (
+            f64::from(self.inset.0),
+            f64::from(self.inset.2),
+            f64::from(self.inset.3),
+        );
         let t = f64::from(TOP_GRIP) * k;
         let c = f64::from(CORNER) * k;
         let (left, right, top, bottom) = (x < l, x >= w - r, y < t, y >= h - b);
@@ -446,7 +500,10 @@ impl Shell {
     /// Logical app coordinates of a physical window position (the canvas sits inside the border).
     fn to_app(&self, window: &Window, x: f64, y: f64) -> (f32, f32) {
         let k = ui_scale(window);
-        (((x - f64::from(self.inset.0)) / k) as f32, ((y - f64::from(self.inset.1)) / k) as f32)
+        (
+            ((x - f64::from(self.inset.0)) / k) as f32,
+            ((y - f64::from(self.inset.1)) / k) as f32,
+        )
     }
 
     /// Follows the main window for `layout`: its frame while it is neither maximized, minimized nor full screen, and
@@ -535,7 +592,10 @@ impl Shell {
         // nothing is loading, it finishes. It is dropped when it has faded away.
         if let Some(s) = &self.splash {
             match self.app.project_loading() {
-                Some((p, what)) => s.step(splash::LOADING + (splash::LOADED - splash::LOADING) * p, &what),
+                Some((p, what)) => s.step(
+                    splash::LOADING + (splash::LOADED - splash::LOADING) * p,
+                    &what,
+                ),
                 None if self.shown => s.finish(),
                 None => {}
             }
@@ -560,7 +620,8 @@ impl Shell {
         // winit stops dispatching after each frame and comes back here: asking for the next frame at once would keep
         // our WM_PAINT pending forever while playing, and the plugin windows would never paint (see `FRAME`).
         if self.pending {
-            let next = (self.frame_start + paced(self.frame, self.app.animating())).max(self.painted + IDLE);
+            let next = (self.frame_start + paced(self.frame, self.app.animating()))
+                .max(self.painted + IDLE);
             if now >= next {
                 self.pending = false;
                 if let Some(w) = &self.window {
@@ -577,8 +638,10 @@ impl Shell {
     /// The software presentation on `window`'s native one. Made again after a suspend (Android): the old surface's
     /// native window is gone, and the fresh one can still be on its way, which is the error the frame retries on.
     fn remake_surface(&mut self, window: &Rc<Window>) -> Result<(), String> {
-        let context = softbuffer::Context::new(window.clone()).map_err(|e| format!("could not create the graphics context: {e}"))?;
-        let surface = softbuffer::Surface::new(&context, window.clone()).map_err(|e| format!("could not create the drawing surface: {e}"))?;
+        let context = softbuffer::Context::new(window.clone())
+            .map_err(|e| format!("could not create the graphics context: {e}"))?;
+        let surface = softbuffer::Surface::new(&context, window.clone())
+            .map_err(|e| format!("could not create the drawing surface: {e}"))?;
         self.surface = Some(surface);
         Ok(())
     }
@@ -596,7 +659,7 @@ impl ApplicationHandler for Shell {
         }
         splash::step(&self.splash, splash::WINDOW, "Opening the main window");
         let attrs = Window::default_attributes()
-            .with_title("Mango Studio")
+            .with_title("Chaotic Mango Studio")
             .with_decorations(false)
             .with_inner_size(LogicalSize::new(1920.0, 1080.0))
             // Layouts are measured at 1920x1080 and are not responsive yet; below this they break.
@@ -608,7 +671,10 @@ impl ApplicationHandler for Shell {
         let attrs = match el.primary_monitor() {
             Some(m) => {
                 let screen = m.size().to_logical::<f64>(m.scale_factor());
-                attrs.with_inner_size(LogicalSize::new((screen.width * 0.9).clamp(1024.0, 1920.0), (screen.height * 0.85).clamp(600.0, 1080.0)))
+                attrs.with_inner_size(LogicalSize::new(
+                    (screen.width * 0.9).clamp(1024.0, 1920.0),
+                    (screen.height * 0.85).clamp(600.0, 1080.0),
+                ))
             }
             None => attrs,
         };
@@ -651,14 +717,19 @@ impl ApplicationHandler for Shell {
         // Android: the one surface needs no name and no icon (the launcher's is the APK's).
         #[cfg(target_os = "android")]
         let attrs = attrs;
-        let window = Rc::new(el.create_window(attrs).unwrap_or_else(|e| fatal("could not open the main window", e.to_string())));
+        let window = Rc::new(
+            el.create_window(attrs)
+                .unwrap_or_else(|e| fatal("could not open the main window", e.to_string())),
+        );
         // The tools' cursors, at the monitor's scale (26 px at 100 %).
         let size = (26.0 * window.scale_factor()).round().clamp(20.0, 80.0) as u32;
         self.tool_cursors = app::TOOL_CURSORS
             .iter()
             .filter_map(|&i| {
                 let (rgba, (x, y)) = tool_cursor::image(i, size)?;
-                let source = winit::window::CustomCursor::from_rgba(rgba, size as u16, size as u16, x, y).ok()?;
+                let source =
+                    winit::window::CustomCursor::from_rgba(rgba, size as u16, size as u16, x, y)
+                        .ok()?;
                 Some((i, el.create_custom_cursor(source)))
             })
             .collect();
@@ -666,7 +737,8 @@ impl ApplicationHandler for Shell {
         if frame.is_some_and(|m| m.max) {
             set_maximized(&window, true);
         }
-        self.remake_surface(&window).unwrap_or_else(|e| fatal("could not create the drawing surface", e));
+        self.remake_surface(&window)
+            .unwrap_or_else(|e| fatal("could not create the drawing surface", e));
         // Hosted plugins: windows are owned by the main window; scanning loads the .clap files found.
         #[cfg(windows)]
         {
@@ -675,10 +747,18 @@ impl ApplicationHandler for Shell {
                 if let RawWindowHandle::Win32(w) = h.as_raw() {
                     self.app.plugins.owner = w.hwnd.get();
                     // Docked plugin windows are children: our own painting must not draw over them.
-                    use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowLongPtrW, SetWindowLongPtrW, GWL_STYLE, WS_CLIPCHILDREN};
+                    use windows_sys::Win32::UI::WindowsAndMessaging::{
+                        GWL_STYLE, GetWindowLongPtrW, SetWindowLongPtrW, WS_CLIPCHILDREN,
+                    };
                     let hwnd = w.hwnd.get() as windows_sys::Win32::Foundation::HWND;
                     // SAFETY: our own live window.
-                    unsafe { SetWindowLongPtrW(hwnd, GWL_STYLE, GetWindowLongPtrW(hwnd, GWL_STYLE) | WS_CLIPCHILDREN as isize) };
+                    unsafe {
+                        SetWindowLongPtrW(
+                            hwnd,
+                            GWL_STYLE,
+                            GetWindowLongPtrW(hwnd, GWL_STYLE) | WS_CLIPCHILDREN as isize,
+                        )
+                    };
                 }
             }
         }
@@ -710,7 +790,9 @@ impl ApplicationHandler for Shell {
         self.app.master_into_default_start();
         splash::step(&self.splash, splash::LOADING, "Loading project");
         self.window = Some(window);
-        el.set_control_flow(ControlFlow::WaitUntil(Instant::now() + Duration::from_millis(16)));
+        el.set_control_flow(ControlFlow::WaitUntil(
+            Instant::now() + Duration::from_millis(16),
+        ));
     }
 
     /// Android backgrounded the app: its surface goes with the ANativeWindow it was made from, and presenting into
@@ -760,19 +842,29 @@ impl ApplicationHandler for Shell {
 
     /// Raw mouse motion drives a locked scroll-bar drag; the hidden cursor is held at the anchor.
     fn device_event(&mut self, _el: &ActiveEventLoop, _id: DeviceId, event: DeviceEvent) {
-        let (DeviceEvent::MouseMotion { delta }, Some((anchor, virt)), Some(window)) = (event, self.lock, self.window.clone()) else { return };
+        let (DeviceEvent::MouseMotion { delta }, Some((anchor, virt)), Some(window)) =
+            (event, self.lock, self.window.clone())
+        else {
+            return;
+        };
         let scale = ui_scale(&window);
-        let v = (virt.0 + (delta.0 / scale) as f32, virt.1 + (delta.1 / scale) as f32);
+        let v = (
+            virt.0 + (delta.0 / scale) as f32,
+            virt.1 + (delta.1 / scale) as f32,
+        );
         self.lock = Some((anchor, v));
         self.app.mouse_move(v.0, v.1);
         if !self.pointer_locked {
-            let _ = window.set_cursor_position(winit::dpi::PhysicalPosition::new(anchor.0, anchor.1));
+            let _ =
+                window.set_cursor_position(winit::dpi::PhysicalPosition::new(anchor.0, anchor.1));
         }
         self.pending = true;
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
-        let Some(window) = self.window.clone() else { return };
+        let Some(window) = self.window.clone() else {
+            return;
+        };
         let scale = ui_scale(&window) as f32;
         // The monitor's own scale, for General ▸ Display's PPI ruler (`crate::ppi`).
         self.app.state.display_scale = window.scale_factor() as f32;
@@ -790,20 +882,31 @@ impl ApplicationHandler for Shell {
         // Linux: a wheel turn over a docked plugin window is the plugin window's alone; nothing behind it scrolls
         // (`plugin_window::pointer_in_docked`).
         #[cfg(target_os = "linux")]
-        if matches!(event, WindowEvent::MouseWheel { .. }) && crate::plugin_window::pointer_in_docked() {
+        if matches!(event, WindowEvent::MouseWheel { .. })
+            && crate::plugin_window::pointer_in_docked()
+        {
             return;
         }
         // Linux and Windows: a click in the main window takes the keyboard back from a plugin editor that holds it (X11
         // leaves it there, and so does Windows for a docked editor, a child window of this one), so the shortcuts and
         // the typing keyboard work again (spec: ui/piano-keys.md §4 rule 2).
         #[cfg(any(target_os = "linux", windows))]
-        if matches!(event, WindowEvent::MouseInput { state: ElementState::Pressed, .. }) {
+        if matches!(
+            event,
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                ..
+            }
+        ) {
             crate::plugin_window::focus_main();
         }
         if let Some(log) = &mut self.frames {
             let input = matches!(
                 event,
-                WindowEvent::CursorMoved { .. } | WindowEvent::MouseInput { .. } | WindowEvent::MouseWheel { .. } | WindowEvent::KeyboardInput { .. }
+                WindowEvent::CursorMoved { .. }
+                    | WindowEvent::MouseInput { .. }
+                    | WindowEvent::MouseWheel { .. }
+                    | WindowEvent::KeyboardInput { .. }
             );
             if input && log.input.is_none() {
                 log.input = Some(Instant::now());
@@ -812,12 +915,23 @@ impl ApplicationHandler for Shell {
         // macOS: Control + click is a right click (the app's Ctrl is Command there, see `ctrl`).
         #[cfg(target_os = "macos")]
         let event = match event {
-            WindowEvent::MouseInput { device_id, state, button: MouseButton::Left }
-                if if state == ElementState::Pressed { self.mods.control_key() } else { self.ctrl_click } =>
+            WindowEvent::MouseInput {
+                device_id,
+                state,
+                button: MouseButton::Left,
+            } if if state == ElementState::Pressed {
+                self.mods.control_key()
+            } else {
+                self.ctrl_click
+            } =>
             {
                 self.ctrl_click = state == ElementState::Pressed;
                 self.sync_mods();
-                WindowEvent::MouseInput { device_id, state, button: MouseButton::Right }
+                WindowEvent::MouseInput {
+                    device_id,
+                    state,
+                    button: MouseButton::Right,
+                }
             }
             e => e,
         };
@@ -849,7 +963,9 @@ impl ApplicationHandler for Shell {
                 if self.lock.is_some() {
                     return;
                 }
-                if let (Some((at, grab_y)), Some((cursor, (l, _, r, _)))) = (self.unmax, screen_state(&window)) {
+                if let (Some((at, grab_y)), Some((cursor, (l, _, r, _)))) =
+                    (self.unmax, screen_state(&window))
+                {
                     if !past_drag_distance(at, cursor) {
                         return;
                     }
@@ -862,7 +978,11 @@ impl ApplicationHandler for Shell {
                         let left = at.0 - (frac * f64::from(w)) as i32;
                         let rect = (left, at.1 - grab_y, left + w, at.1 - grab_y + (nb - nt));
                         set_rect(&window, rect);
-                        self.grab = Some(Grab { cursor: at, rect, edge: None });
+                        self.grab = Some(Grab {
+                            cursor: at,
+                            rect,
+                            edge: None,
+                        });
                     }
                 }
                 if let (Some(g), Some((cursor, _))) = (self.grab, screen_state(&window)) {
@@ -871,17 +991,31 @@ impl ApplicationHandler for Shell {
                     set_rect(&window, g.rect_at(cursor, min));
                     return;
                 }
-                self.edge = if self.app.drag.is_none() { self.edge_at(&window, position.x, position.y) } else { None };
+                self.edge = if self.app.drag.is_none() {
+                    self.edge_at(&window, position.x, position.y)
+                } else {
+                    None
+                };
                 let (mx, my) = self.to_app(&window, position.x, position.y);
                 self.app.mouse_move(mx, my);
                 self.sync_cursor(&window);
                 self.pending |= self.app.has_damage();
             }
-            WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => {
+            WindowEvent::MouseInput {
+                state,
+                button: MouseButton::Left,
+                ..
+            } => {
                 if state == ElementState::Pressed {
                     if let Some(dir) = self.edge {
                         match screen_state(&window) {
-                            Some((cursor, rect)) => self.grab = Some(Grab { cursor, rect, edge: Some(dir) }),
+                            Some((cursor, rect)) => {
+                                self.grab = Some(Grab {
+                                    cursor,
+                                    rect,
+                                    edge: Some(dir),
+                                })
+                            }
                             None => {
                                 let _ = window.drag_resize_window(dir);
                             }
@@ -893,7 +1027,10 @@ impl ApplicationHandler for Shell {
                     self.app.mouse_down();
                     if self.app.cursor_locked() {
                         let (mx, my) = self.app.mouse;
-                        let anchor = (f64::from(mx * scale) + f64::from(self.inset.0), f64::from(my * scale) + f64::from(self.inset.1));
+                        let anchor = (
+                            f64::from(mx * scale) + f64::from(self.inset.0),
+                            f64::from(my * scale) + f64::from(self.inset.1),
+                        );
                         self.lock_cursor(&window, anchor, (mx, my));
                     }
                     if self.app.want_drag_window {
@@ -906,7 +1043,8 @@ impl ApplicationHandler for Shell {
                             // does both.
                             match screen_state(&window) {
                                 Some((cursor, _)) => {
-                                    let grab_y = (self.app.mouse.1 * scale) as i32 + self.inset.1 as i32;
+                                    let grab_y =
+                                        (self.app.mouse.1 * scale) as i32 + self.inset.1 as i32;
                                     self.unmax = Some((cursor, grab_y));
                                 }
                                 None => {
@@ -915,7 +1053,13 @@ impl ApplicationHandler for Shell {
                             }
                         } else {
                             match screen_state(&window) {
-                                Some((cursor, rect)) => self.grab = Some(Grab { cursor, rect, edge: None }),
+                                Some((cursor, rect)) => {
+                                    self.grab = Some(Grab {
+                                        cursor,
+                                        rect,
+                                        edge: None,
+                                    })
+                                }
                                 None => {
                                     let _ = window.drag_window();
                                 }
@@ -934,16 +1078,27 @@ impl ApplicationHandler for Shell {
                 }
                 self.pending = true;
             }
-            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Right, .. } => {
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Right,
+                ..
+            } => {
                 self.app.mouse_down_right();
                 if self.app.cursor_locked() {
                     let (mx, my) = self.app.mouse;
-                    let anchor = (f64::from(mx * scale) + f64::from(self.inset.0), f64::from(my * scale) + f64::from(self.inset.1));
+                    let anchor = (
+                        f64::from(mx * scale) + f64::from(self.inset.0),
+                        f64::from(my * scale) + f64::from(self.inset.1),
+                    );
                     self.lock_cursor(&window, anchor, (mx, my));
                 }
                 self.pending = true;
             }
-            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Middle, .. } => {
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Middle,
+                ..
+            } => {
                 self.app.mouse_down_middle();
                 self.pending = true;
             }
@@ -965,7 +1120,10 @@ impl ApplicationHandler for Shell {
                 self.pending = true;
                 window.request_redraw();
             }
-            WindowEvent::MouseInput { state: ElementState::Released, .. } => {
+            WindowEvent::MouseInput {
+                state: ElementState::Released,
+                ..
+            } => {
                 self.unlock_cursor(&window);
                 self.app.mouse_up();
                 self.pending = true;
@@ -975,24 +1133,34 @@ impl ApplicationHandler for Shell {
                     MouseScrollDelta::LineDelta(x, y) => (x, y),
                     MouseScrollDelta::PixelDelta(p) => (p.x as f32 / 40.0, p.y as f32 / 40.0),
                 };
-                self.app.wheel(dx, dy, self.mods.shift_key(), ctrl(self.mods));
+                self.app
+                    .wheel(dx, dy, self.mods.shift_key(), ctrl(self.mods));
                 // A wheel step in a menu puts the cursor on the row it lit.
                 if let Some((x, y)) = self.app.warp.take() {
                     let k = ui_scale(&window);
-                    let at = (f64::from(x) * k + f64::from(self.inset.0), f64::from(y) * k + f64::from(self.inset.1));
-                    let _ = window.set_cursor_position(winit::dpi::PhysicalPosition::new(at.0, at.1));
+                    let at = (
+                        f64::from(x) * k + f64::from(self.inset.0),
+                        f64::from(y) * k + f64::from(self.inset.1),
+                    );
+                    let _ =
+                        window.set_cursor_position(winit::dpi::PhysicalPosition::new(at.0, at.1));
                 }
                 self.pending = true;
             }
             WindowEvent::KeyboardInput { event, .. } => {
                 let pressed = event.state == ElementState::Pressed;
                 // Right Shift on its own: the playlist's quick slice (spec: ui/playlist.md §3).
-                if event.physical_key == winit::keyboard::PhysicalKey::Code(winit::keyboard::KeyCode::ShiftRight) {
+                if event.physical_key
+                    == winit::keyboard::PhysicalKey::Code(winit::keyboard::KeyCode::ShiftRight)
+                {
                     self.app.rshift = pressed;
                 }
                 // The typing keyboard plays notes by physical key (spec: ui/typing-keyboard.md).
                 if let winit::keyboard::PhysicalKey::Code(code) = event.physical_key {
-                    if self.app.typing_key(code, pressed, ctrl(self.mods), self.mods.alt_key()) {
+                    if self
+                        .app
+                        .typing_key(code, pressed, ctrl(self.mods), self.mods.alt_key())
+                    {
                         if self.app.has_damage() {
                             window.request_redraw();
                         }
@@ -1011,7 +1179,9 @@ impl ApplicationHandler for Shell {
                         let mut event = event;
                         if self.mods.alt_key() || self.mods.super_key() {
                             event.logical_key = match event.key_without_modifiers() {
-                                winit::keyboard::Key::Character(c) if self.mods.shift_key() => winit::keyboard::Key::Character(c.to_uppercase().into()),
+                                winit::keyboard::Key::Character(c) if self.mods.shift_key() => {
+                                    winit::keyboard::Key::Character(c.to_uppercase().into())
+                                }
                                 k => k,
                             };
                         }
@@ -1028,9 +1198,13 @@ impl ApplicationHandler for Shell {
                         let mut event = event;
                         if matches!(event.logical_key, Key::Unidentified(_)) {
                             event.logical_key = match (event.key_without_modifiers(), &event.text) {
-                                (Key::Character(c), _) if self.mods.shift_key() => Key::Character(c.to_uppercase().into()),
+                                (Key::Character(c), _) if self.mods.shift_key() => {
+                                    Key::Character(c.to_uppercase().into())
+                                }
                                 (Key::Character(c), _) => Key::Character(c),
-                                (_, Some(t)) if !t.chars().any(char::is_control) => Key::Character(t.clone()),
+                                (_, Some(t)) if !t.chars().any(char::is_control) => {
+                                    Key::Character(t.clone())
+                                }
                                 (k, _) => k,
                             };
                         }
@@ -1049,7 +1223,8 @@ impl ApplicationHandler for Shell {
                         event
                     };
                     self.app.repeat = event.repeat;
-                    self.app.key(&event.logical_key, ctrl(self.mods), self.mods.alt_key());
+                    self.app
+                        .key(&event.logical_key, ctrl(self.mods), self.mods.alt_key());
                     self.app.repeat = false;
                     window.request_redraw();
                 }
@@ -1060,7 +1235,11 @@ impl ApplicationHandler for Shell {
                 let at = screen_state(&window).map(|s| s.0);
                 // X11 main window (Linux): the X server knows where the pointer is.
                 #[cfg(target_os = "linux")]
-                let at = at.or_else(|| (self.app.plugins.owner != 0).then(crate::plugin_window::pointer).flatten());
+                let at = at.or_else(|| {
+                    (self.app.plugins.owner != 0)
+                        .then(crate::plugin_window::pointer)
+                        .flatten()
+                });
                 if let (Some((cx, cy)), Ok(p)) = (at, window.inner_position()) {
                     let (mx, my) = self.to_app(&window, f64::from(cx - p.x), f64::from(cy - p.y));
                     self.app.mouse_move(mx, my);
@@ -1101,7 +1280,11 @@ impl ApplicationHandler for Shell {
             WindowEvent::Moved(_) => self.follow_frame(&window),
             WindowEvent::RedrawRequested => {
                 let size = window.inner_size();
-                let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) else { return };
+                let (Some(w), Some(h)) =
+                    (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
+                else {
+                    return;
+                };
                 let inset = insets(&window);
                 if inset != self.inset {
                     self.inset = inset;
@@ -1133,7 +1316,10 @@ impl ApplicationHandler for Shell {
                     }
                 }
                 let canvas = self.canvas.as_mut().expect("canvas");
-                if canvas.pixmap.width() != cw || canvas.pixmap.height() != ch || canvas.scale != scale {
+                if canvas.pixmap.width() != cw
+                    || canvas.pixmap.height() != ch
+                    || canvas.scale != scale
+                {
                     canvas.resize(cw, ch, scale);
                     self.app.invalidate();
                     // Main GUI scaling changed: docked plugin windows follow (spec: ui/ui-scaling.md §3).
@@ -1142,7 +1328,8 @@ impl ApplicationHandler for Shell {
                 // The window may have reached a monitor with another refresh rate.
                 let monitor = window.current_monitor();
                 if monitor != self.frame_monitor {
-                    self.frame = frame_interval(monitor.as_ref().and_then(|m| m.refresh_rate_millihertz()));
+                    self.frame =
+                        frame_interval(monitor.as_ref().and_then(|m| m.refresh_rate_millihertz()));
                     // Auto scaling follows the new monitor's resolution from the next paint.
                     if note_monitor(monitor.as_ref()) {
                         self.app.invalidate();
@@ -1181,25 +1368,58 @@ impl ApplicationHandler for Shell {
                                 Some(Some(rects)) if age == 1 && !exposed => {
                                     let mut present = Vec::with_capacity(rects.len() + moved.len());
                                     let mut show = |(x, y, w, h): (usize, usize, usize, usize)| {
-                                        if let (Some(width), Some(height)) = (NonZeroU32::new(w as u32), NonZeroU32::new(h as u32)) {
-                                            present.push(softbuffer::Rect { x: (x + off.0) as u32, y: (y + off.1) as u32, width, height });
+                                        if let (Some(width), Some(height)) =
+                                            (NonZeroU32::new(w as u32), NonZeroU32::new(h as u32))
+                                        {
+                                            present.push(softbuffer::Rect {
+                                                x: (x + off.0) as u32,
+                                                y: (y + off.1) as u32,
+                                                width,
+                                                height,
+                                            });
                                         }
                                     };
                                     // The buffer holds the canvas as it was before this paint: moving the same pixels
                                     // keeps them equal, then the damage is copied over.
                                     let mut areas = Vec::with_capacity(moved.len());
                                     let (ox, oy) = (off.0 as i32, off.1 as i32);
-                                    let at = |(x0, y0, x1, y1): (i32, i32, i32, i32)| (x0 + ox, y0 + oy, x1 + ox, y1 + oy);
+                                    let at = |(x0, y0, x1, y1): (i32, i32, i32, i32)| {
+                                        (x0 + ox, y0 + oy, x1 + ox, y1 + oy)
+                                    };
                                     for m in &moved {
-                                        let (x0, y0, x1, y1) = os_ui::shift_area(m.area, canvas.scale, (cw, ch));
-                                        let keep: Vec<_> = m.keep.iter().map(|k| at(os_ui::keep_area(*k, canvas.scale, (cw, ch)))).collect();
-                                        os_ui::shift_pixels(&mut buf[..], stride, at((x0, y0, x1, y1)), m.dx, m.dy, &keep);
-                                        let a = (x0 as usize, y0 as usize, (x1 - x0).max(0) as usize, (y1 - y0).max(0) as usize);
+                                        let (x0, y0, x1, y1) =
+                                            os_ui::shift_area(m.area, canvas.scale, (cw, ch));
+                                        let keep: Vec<_> = m
+                                            .keep
+                                            .iter()
+                                            .map(|k| {
+                                                at(os_ui::keep_area(*k, canvas.scale, (cw, ch)))
+                                            })
+                                            .collect();
+                                        os_ui::shift_pixels(
+                                            &mut buf[..],
+                                            stride,
+                                            at((x0, y0, x1, y1)),
+                                            m.dx,
+                                            m.dy,
+                                            &keep,
+                                        );
+                                        let a = (
+                                            x0 as usize,
+                                            y0 as usize,
+                                            (x1 - x0).max(0) as usize,
+                                            (y1 - y0).max(0) as usize,
+                                        );
                                         areas.push(a);
                                         show(a);
                                     }
                                     let inside_moved = |p: (usize, usize, usize, usize)| {
-                                        areas.iter().any(|a| a.0 <= p.0 && a.1 <= p.1 && p.0 + p.2 <= a.0 + a.2 && p.1 + p.3 <= a.1 + a.3)
+                                        areas.iter().any(|a| {
+                                            a.0 <= p.0
+                                                && a.1 <= p.1
+                                                && p.0 + p.2 <= a.0 + a.2
+                                                && p.1 + p.3 <= a.1 + a.3
+                                        })
                                     };
                                     for r in rects {
                                         let px = canvas.device_rect(*r);
@@ -1208,20 +1428,34 @@ impl ApplicationHandler for Shell {
                                             show(px);
                                         }
                                     }
-                                    let _ = if present.is_empty() { buf.present() } else { buf.present_with_damage(&present) };
+                                    let _ = if present.is_empty() {
+                                        buf.present()
+                                    } else {
+                                        buf.present_with_damage(&present)
+                                    };
                                 }
                                 // Nothing painted (the OS asked for a redraw): the buffer already
                                 // holds the last frame unless it was discarded.
                                 // Linux: an uncovered part of the main window shows nothing until presented again.
                                 None => {
                                     if age != 1 || (cfg!(target_os = "linux") && exposed) {
-                                        canvas.copy_region_to_xrgb_at(&mut buf, stride, (0, 0, cw as usize, ch as usize), off);
+                                        canvas.copy_region_to_xrgb_at(
+                                            &mut buf,
+                                            stride,
+                                            (0, 0, cw as usize, ch as usize),
+                                            off,
+                                        );
                                         draw_border(&mut buf, stride, size.height as usize, inset);
                                     }
                                     let _ = buf.present();
                                 }
                                 _ => {
-                                    canvas.copy_region_to_xrgb_at(&mut buf, stride, (0, 0, cw as usize, ch as usize), off);
+                                    canvas.copy_region_to_xrgb_at(
+                                        &mut buf,
+                                        stride,
+                                        (0, 0, cw as usize, ch as usize),
+                                        off,
+                                    );
                                     draw_border(&mut buf, stride, size.height as usize, inset);
                                     let _ = buf.present();
                                 }
@@ -1237,14 +1471,26 @@ impl ApplicationHandler for Shell {
                         None => "none".to_string(),
                         Some(None) => format!("full {}", u64::from(cw) * u64::from(ch)),
                         Some(Some(rs)) => {
-                            let px: usize = rs.iter().map(|r| canvas.device_rect(*r)).map(|(_, _, w, h)| w * h).sum();
-                            let blit = if moved.is_empty() { String::new() } else { format!(" blit{}", moved.len()) };
+                            let px: usize = rs
+                                .iter()
+                                .map(|r| canvas.device_rect(*r))
+                                .map(|(_, _, w, h)| w * h)
+                                .sum();
+                            let blit = if moved.is_empty() {
+                                String::new()
+                            } else {
+                                format!(" blit{}", moved.len())
+                            };
                             format!("rects{} {px}{blit}", rs.len())
                         }
                     };
                     let ms = |a: Instant, b: Instant| b.duration_since(a).as_secs_f64() * 1000.0;
                     let wait = log.input.take().map_or(-1.0, |i| ms(i, self.painted));
-                    log.line(format_args!("frame {what} paint {:.2} present {:.2} input {wait:.1}", ms(t_paint, t_present), ms(t_present, self.painted)));
+                    log.line(format_args!(
+                        "frame {what} paint {:.2} present {:.2} input {wait:.1}",
+                        ms(t_paint, t_present),
+                        ms(t_present, self.painted)
+                    ));
                 }
                 if self.app.want_minimize {
                     self.app.want_minimize = false;
@@ -1347,10 +1593,20 @@ fn screenshot(args: &[String]) {
             // "classic" / "lemon" (spec: ui/lemon-design.md); default: the saved design.
             "--design" => design = it.next().and_then(|v| os_theme::Design::parse(v)),
             // Device pixels per logical one (the frame stays 1920x1080 logical): 1.5 = Windows at 150 %.
-            "--scale" => scale = it.next().and_then(|v| v.parse().ok()).filter(|s: &f32| *s >= 0.5 && *s <= 4.0).unwrap_or(1.0),
+            "--scale" => {
+                scale = it
+                    .next()
+                    .and_then(|v| v.parse().ok())
+                    .filter(|s: &f32| *s >= 0.5 && *s <= 4.0)
+                    .unwrap_or(1.0)
+            }
             "--view" => view = it.next().cloned().unwrap_or_default(),
             // A mixer layout by name ("Compact", "Wide 2", ...).
-            "--mixer-layout" => mixer_layout = it.next().and_then(|v| crate::mixer::LAYOUTS.iter().position(|l| l == v)),
+            "--mixer-layout" => {
+                mixer_layout = it
+                    .next()
+                    .and_then(|v| crate::mixer::LAYOUTS.iter().position(|l| l == v))
+            }
             "--no-rack" => rack = false,
             "--no-browser" => browser = false,
             "--rack-roll" => rack_roll = true,
@@ -1370,10 +1626,15 @@ fn screenshot(args: &[String]) {
             }
             // A MIDI file through FILE ▸ Import ▸ MIDI file (`--import-midi-piano`: the piano roll's import): the Import
             // MIDI data form, shown every time (spec: ui/midi-files.md §2).
-            a @ ("--import-midi" | "--import-midi-piano") => import_midi = it.next().map(|p| (p.clone(), a == "--import-midi-piano")),
+            a @ ("--import-midi" | "--import-midi-piano") => {
+                import_midi = it.next().map(|p| (p.clone(), a == "--import-midi-piano"))
+            }
             // Hover at x,y before the frame is captured.
             "--mouse" => {
-                let v: Vec<f32> = it.next().map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
+                let v: Vec<f32> = it
+                    .next()
+                    .map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect())
+                    .unwrap_or_default();
                 if let [x, y] = v[..] {
                     mouse = Some((x, y));
                 }
@@ -1382,7 +1643,10 @@ fn screenshot(args: &[String]) {
             // once, done in order.
             a @ ("--click" | "--rclick") => {
                 let right = a == "--rclick";
-                let v: Vec<f32> = it.next().map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
+                let v: Vec<f32> = it
+                    .next()
+                    .map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect())
+                    .unwrap_or_default();
                 if let [x, y] = v[..] {
                     clicks.push((x, y, right));
                 }
@@ -1390,13 +1654,20 @@ fn screenshot(args: &[String]) {
             // The wheel turned `dy` notches at x,y after the first paint, before the clicks (scrolls a page, e.g.
             // `--settings 5 --wheel 960,500,-40` shows the Theme page's buttons); may be given more than once.
             "--wheel" => {
-                let v: Vec<f32> = it.next().map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
+                let v: Vec<f32> = it
+                    .next()
+                    .map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect())
+                    .unwrap_or_default();
                 if let [x, y, dy] = v[..] {
                     wheels.push((x, y, dy));
                 }
             }
             "--lane" => lane = it.next().and_then(|v| v.parse().ok()),
-            "--pans" => pans = it.next().map(|v| v.split(',').filter_map(|p| p.parse().ok()).collect()),
+            "--pans" => {
+                pans = it
+                    .next()
+                    .map(|v| v.split(',').filter_map(|p| p.parse().ok()).collect())
+            }
             "--settings" => settings = it.next().and_then(|v| v.parse().ok()),
             // With --settings 7: that Info box (0 title .. 4 web link) being edited.
             "--info-edit" => info_edit = it.next().and_then(|v| v.parse().ok()),
@@ -1421,7 +1692,10 @@ fn screenshot(args: &[String]) {
             "--cpu" => cpu_view = it.next().cloned(),
             // Float the shown window at x,y,w,h instead of maximizing it.
             "--win" => {
-                let v: Vec<f32> = it.next().map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
+                let v: Vec<f32> = it
+                    .next()
+                    .map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect())
+                    .unwrap_or_default();
                 if let [x, y, w, h] = v[..] {
                     win_rect = Some(os_ui::Rect::new(x, y, w, h));
                 }
@@ -1443,7 +1717,10 @@ fn screenshot(args: &[String]) {
             }
             // "--rack-pos x,y[,w,h]": the channel rack moved there, and sized.
             "--rack-pos" => {
-                let v: Vec<f32> = it.next().map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect()).unwrap_or_default();
+                let v: Vec<f32> = it
+                    .next()
+                    .map(|v| v.split(',').filter_map(|n| n.parse().ok()).collect())
+                    .unwrap_or_default();
                 if let [x, y, ..] = v[..] {
                     rack_pos = Some((x, y));
                 }
@@ -1619,7 +1896,10 @@ fn screenshot(args: &[String]) {
     }
     // No "Opened <path>" in the title: the frame shows the project, not where it lives on disk.
     app.state.message = None;
-    let (w, h) = size.unwrap_or(((1920.0 * scale).round() as u32, (1080.0 * scale).round() as u32));
+    let (w, h) = size.unwrap_or((
+        (1920.0 * scale).round() as u32,
+        (1080.0 * scale).round() as u32,
+    ));
     let mut canvas = Canvas::new(w, h, scale).expect("canvas");
     app.paint(&mut canvas, None);
     for (x, y, dy) in wheels {
@@ -1648,41 +1928,74 @@ fn screenshot(args: &[String]) {
         }
         eprintln!("paint: {:.2} ms/frame", t0.elapsed().as_secs_f64() * 50.0);
         // Copying the whole frame into the window's buffer (a full present).
-        let (cw, ch) = (canvas.pixmap.width() as usize, canvas.pixmap.height() as usize);
+        let (cw, ch) = (
+            canvas.pixmap.width() as usize,
+            canvas.pixmap.height() as usize,
+        );
         let mut buf = vec![0u32; cw * ch];
         let tc = Instant::now();
         for _ in 0..20 {
             canvas.copy_region_to_xrgb(&mut buf, (0, 0, cw, ch));
         }
-        eprintln!("  full present copy: {:.2} ms/frame", tc.elapsed().as_secs_f64() * 50.0);
+        eprintln!(
+            "  full present copy: {:.2} ms/frame",
+            tc.elapsed().as_secs_f64() * 50.0
+        );
         for (name, r) in [
-            ("rack-sized damage", os_ui::Rect::new(317.0, 195.0, 510.0, 260.0)),
-            ("fader-column damage", os_ui::Rect::new(317.0, 500.0, 50.0, 500.0)),
-            ("hover-button damage", os_ui::Rect::new(975.0, 45.0, 36.0, 36.0)),
+            (
+                "rack-sized damage",
+                os_ui::Rect::new(317.0, 195.0, 510.0, 260.0),
+            ),
+            (
+                "fader-column damage",
+                os_ui::Rect::new(317.0, 500.0, 50.0, 500.0),
+            ),
+            (
+                "hover-button damage",
+                os_ui::Rect::new(975.0, 45.0, 36.0, 36.0),
+            ),
         ] {
             let t1 = Instant::now();
             for _ in 0..20 {
                 app.paint(&mut canvas, Some(r));
             }
-            eprintln!("  {name}: {:.2} ms/frame", t1.elapsed().as_secs_f64() * 50.0);
+            eprintln!(
+                "  {name}: {:.2} ms/frame",
+                t1.elapsed().as_secs_f64() * 50.0
+            );
         }
         // Playback: what each tick repaints (spec: audio/transport.md; no device, the shown state is set directly).
         // About 4 ticks per frame = 60 frames a second at 140 BPM, 96 PPQ.
         for song in [false, true] {
-            let shown = |tick: f64, sounding: Vec<(u16, u16)>| app::Shown { playing: true, paused: false, tick, song, sounding, tempo: None };
+            let shown = |tick: f64, sounding: Vec<(u16, u16)>| app::Shown {
+                playing: true,
+                paused: false,
+                tick,
+                song,
+                sounding,
+                tempo: None,
+            };
             app.show_playback(shown(0.0, Vec::new()));
             let d = app.take_damage();
             app.paint_region(&mut canvas, d.flatten().as_deref());
             let n = 120;
             let t2 = Instant::now();
             for i in 1..=n {
-                let sounding = if (i / 6) % 2 == 0 { vec![(0, 60)] } else { Vec::new() };
+                let sounding = if (i / 6) % 2 == 0 {
+                    vec![(0, 60)]
+                } else {
+                    Vec::new()
+                };
                 app.show_playback(shown(f64::from(i) * 4.0, sounding));
                 if let Some(d) = app.take_damage() {
                     app.paint_region(&mut canvas, d.as_deref());
                 }
             }
-            eprintln!("  playing ({}): {:.2} ms/frame", if song { "song" } else { "pattern" }, t2.elapsed().as_secs_f64() * 1000.0 / f64::from(n));
+            eprintln!(
+                "  playing ({}): {:.2} ms/frame",
+                if song { "song" } else { "pattern" },
+                t2.elapsed().as_secs_f64() * 1000.0 / f64::from(n)
+            );
         }
         app.show_playback(app::Shown::default());
         app.paint(&mut canvas, None);
@@ -1709,8 +2022,19 @@ fn screenshot(args: &[String]) {
                         let t4 = Instant::now();
                         for m in app.take_moved() {
                             let size = (cw as u32, ch as u32);
-                            let keep: Vec<_> = m.keep.iter().map(|k| os_ui::keep_area(*k, canvas.scale, size)).collect();
-                            os_ui::shift_pixels(&mut buf[..], cw, os_ui::shift_area(m.area, canvas.scale, size), m.dx, m.dy, &keep);
+                            let keep: Vec<_> = m
+                                .keep
+                                .iter()
+                                .map(|k| os_ui::keep_area(*k, canvas.scale, size))
+                                .collect();
+                            os_ui::shift_pixels(
+                                &mut buf[..],
+                                cw,
+                                os_ui::shift_area(m.area, canvas.scale, size),
+                                m.dx,
+                                m.dy,
+                                &keep,
+                            );
                         }
                         for r in d.into_iter().flatten() {
                             canvas.copy_region_to_xrgb(&mut buf, canvas.device_rect(r));
@@ -1719,14 +2043,21 @@ fn screenshot(args: &[String]) {
                         copy += t4.elapsed().as_secs_f64();
                     }
                     let how = if moved { "moved" } else { "repainted" };
-                    eprintln!("  playlist scroll {name} ({how}): paint {:.2} + copy {:.2} ms/frame", paint * 50.0, copy * 50.0);
+                    eprintln!(
+                        "  playlist scroll {name} ({how}): paint {:.2} + copy {:.2} ms/frame",
+                        paint * 50.0,
+                        copy * 50.0
+                    );
                 }
             }
             app.state.playlist_scroll = (0.0, 0.0);
             app.paint(&mut canvas, None);
         }
     }
-    canvas.pixmap.save_png(out.expect("--screenshot needs a path")).expect("write png");
+    canvas
+        .pixmap
+        .save_png(out.expect("--screenshot needs a path"))
+        .expect("write png");
 }
 
 /// Wakes the event loop from any thread (hosted plugins asking for the UI thread: a parameter flush after an editor
@@ -1742,7 +2073,8 @@ fn use_x11() -> bool {
     if std::env::var_os("OPENSTUDIO_WAYLAND").is_some_and(|v| v == "1") {
         return false;
     }
-    std::env::var_os("DISPLAY").is_some_and(|d| !d.is_empty()) && x11rb::rust_connection::RustConnection::connect(None).is_ok()
+    std::env::var_os("DISPLAY").is_some_and(|d| !d.is_empty())
+        && x11rb::rust_connection::RustConnection::connect(None).is_ok()
 }
 
 /// SIGINT (Ctrl+C in the terminal) and SIGTERM: the program closes as it does with its window, within a tick. A second
@@ -1794,10 +2126,15 @@ fn fatal(what: &str, why: String) -> ! {
     crash_log(&format!("{what}: {why}"));
     #[cfg(windows)]
     unsafe {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
         let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
-        let (text, title) = (wide(&message), wide("Mango Studio"));
-        MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONERROR | MB_OK);
+        let (text, title) = (wide(&message), wide("Chaotic Mango Studio"));
+        MessageBoxW(
+            std::ptr::null_mut(),
+            text.as_ptr(),
+            title.as_ptr(),
+            MB_ICONERROR | MB_OK,
+        );
     }
     std::process::exit(1);
 }
@@ -1808,10 +2145,16 @@ fn fatal(what: &str, why: String) -> ! {
 /// only over adb, while a file manager reads that one.
 fn crash_log(line: &str) {
     use std::io::Write;
-    let stamped = format!("{} {line}", chrono::Local::now().format("%Y-%m-%d %H:%M:%S"));
+    let stamped = format!(
+        "{} {line}",
+        chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
+    );
     let append = |dir: std::path::PathBuf| {
         let _ = std::fs::create_dir_all(&dir);
-        let _ = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("panic-log.txt"))
+        let _ = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("panic-log.txt"))
             .and_then(|mut f| writeln!(f, "{stamped}"));
     };
     if let Some(dir) = os_paths::user_dir() {
@@ -1841,10 +2184,21 @@ fn cursor_search_path() {
         return;
     }
     let home = std::env::var("HOME").unwrap_or_default();
-    let data_home = std::env::var("XDG_DATA_HOME").ok().filter(|d| !d.is_empty()).unwrap_or_else(|| format!("{home}/.local/share"));
-    let data_dirs = std::env::var("XDG_DATA_DIRS").ok().filter(|d| !d.is_empty()).unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    let data_home = std::env::var("XDG_DATA_HOME")
+        .ok()
+        .filter(|d| !d.is_empty())
+        .unwrap_or_else(|| format!("{home}/.local/share"));
+    let data_dirs = std::env::var("XDG_DATA_DIRS")
+        .ok()
+        .filter(|d| !d.is_empty())
+        .unwrap_or_else(|| "/usr/local/share:/usr/share".into());
     let mut dirs = vec![format!("{data_home}/icons"), format!("{home}/.icons")];
-    dirs.extend(data_dirs.split(':').filter(|d| !d.is_empty()).map(|d| format!("{d}/icons")));
+    dirs.extend(
+        data_dirs
+            .split(':')
+            .filter(|d| !d.is_empty())
+            .map(|d| format!("{d}/icons")),
+    );
     dirs.push("/usr/share/pixmaps".into());
     // SAFETY: at the very start of `main`, before any thread is started that could read the environment.
     unsafe { std::env::set_var("XCURSOR_PATH", dirs.join(":")) };
@@ -1905,7 +2259,6 @@ pub(crate) fn main_impl() {
     run_from(builder, path, start);
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1915,7 +2268,11 @@ mod tests {
     fn frame_interval_follows_the_refresh_rate() {
         let ms = |mhz| frame_interval(mhz).as_secs_f64() * 1000.0;
         assert!((ms(Some(60_000)) - 16.0).abs() < 1e-6);
-        assert!((ms(Some(180_000)) - 5.333).abs() < 1e-3, "180 Hz: {}", ms(Some(180_000)));
+        assert!(
+            (ms(Some(180_000)) - 5.333).abs() < 1e-3,
+            "180 Hz: {}",
+            ms(Some(180_000))
+        );
         assert_eq!(frame_interval(Some(30_000)), FRAME);
         assert_eq!(frame_interval(Some(1_000_000)), IDLE);
         assert_eq!(frame_interval(None), FRAME);
@@ -1937,7 +2294,11 @@ mod tests {
         assert_eq!(paced(display, false), display, "nothing animates");
         prefs::set_choice(rate, 0);
         assert_eq!(paced(display, true), Duration::from_millis(25));
-        assert_eq!(paced(FRAME, true), Duration::from_millis(25), "a 60 Hz display too");
+        assert_eq!(
+            paced(FRAME, true),
+            Duration::from_millis(25),
+            "a 60 Hz display too"
+        );
         prefs::set_choice(rate, 2);
         assert_eq!(paced(FRAME, true), FRAME);
     }
@@ -1952,7 +2313,10 @@ mod tests {
             got.push(gui_scale(1.5));
         }
         // Auto with no monitor known yet keeps the monitor's scale, like System.
-        assert_eq!(got, [1.5, 1.5, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0]);
+        assert_eq!(
+            got,
+            [1.5, 1.5, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0]
+        );
         prefs::set_choice(&prefs::MAIN_GUI_SCALING, 1);
         assert_eq!(gui_scale(1.25), 1.25);
         prefs::set_choice(&prefs::MAIN_GUI_SCALING, 0);
@@ -1961,7 +2325,9 @@ mod tests {
     /// Auto scaling (spec: ui/ui-scaling.md §1): FL's density on larger monitors, the monitor's scale up to 1080 px.
     #[test]
     fn auto_scaling_follows_the_monitor_height() {
-        let got: Vec<f64> = [0.0, 768.0, 1080.0, 1260.0, 1440.0, 2160.0].map(auto_density).to_vec();
+        let got: Vec<f64> = [0.0, 768.0, 1080.0, 1260.0, 1440.0, 2160.0]
+            .map(auto_density)
+            .to_vec();
         assert_eq!(got, [1.0, 1.0, 1.0, 0.925, 0.85, 0.85]);
     }
 }
@@ -1969,8 +2335,14 @@ mod tests {
 /// The app's run: everything from the event loop on, shared by the desktop entry (`main_impl`) and
 /// Android (`mobile::run`). `builder` comes in with the platform twists already applied (X11 on Linux,
 /// the Android app on Android). `path` is a project file to open; `start` says there is none.
-pub(crate) fn run_from(mut builder: winit::event_loop::EventLoopBuilder<()>, path: Option<std::path::PathBuf>, start: bool) {
-    let event_loop = builder.build().unwrap_or_else(|e| fatal("could not open the event loop", e.to_string()));
+pub(crate) fn run_from(
+    mut builder: winit::event_loop::EventLoopBuilder<()>,
+    path: Option<std::path::PathBuf>,
+    start: bool,
+) {
+    let event_loop = builder
+        .build()
+        .unwrap_or_else(|e| fatal("could not open the event loop", e.to_string()));
     // The startup splash, from here until startup is done (spec: ui/settings-choices.md "Miscellaneous: naming,
     // detached plugins and startup"); each step below moves its gauge on. After the event loop: on Windows building it
     // makes the process per-monitor DPI aware, which the splash's size follows.
@@ -1993,22 +2365,35 @@ pub(crate) fn run_from(mut builder: winit::event_loop::EventLoopBuilder<()>, pat
     // crashed, or ended with a plugin) are given back (`device::heal_sound_server`).
     #[cfg(target_os = "linux")]
     std::thread::spawn(device::heal_sound_server);
-    splash::step(&splash, splash::SETTINGS, if start { "Reading settings" } else { "Opening project" });
+    splash::step(
+        &splash,
+        splash::SETTINGS,
+        if start {
+            "Reading settings"
+        } else {
+            "Opening project"
+        },
+    );
     let mut app = App::new(path);
     // Without a project file: the Startup project (spec: ui/settings-choices.md "Miscellaneous: seven more checks,
     // Default template and Startup project").
     if start {
         splash::step(&splash, splash::PROJECT, "Opening project");
-        if let Some(Err(e)) = crate::templates::root().map(|r| crate::templates::ensure_starter(&r)) {
+        if let Some(Err(e)) = crate::templates::root().map(|r| crate::templates::ensure_starter(&r))
+        {
             eprintln!("[templates] the Starter kit was not made: {e}");
         }
         // The Mango Kit: eighteen drum sounds made from maths, written once and listed in the Browser.
-        if let Some(Err(e)) = os_paths::user_dir().map(|r| crate::sound_kit::offer(&mut app.state, &r)) {
+        if let Some(Err(e)) =
+            os_paths::user_dir().map(|r| crate::sound_kit::offer(&mut app.state, &r))
+        {
             eprintln!("[sound kit] the Mango Kit was not made: {e}");
         }
         // The Mango Pack: Virtuosity Drums' one-shots (CC0; assets/samples/mango-pack/PROVENANCE.md), written once and
         // listed in the Browser.
-        if let Some(Err(e)) = os_paths::user_dir().map(|r| crate::sample_pack::offer(&mut app.state, &r)) {
+        if let Some(Err(e)) =
+            os_paths::user_dir().map(|r| crate::sample_pack::offer(&mut app.state, &r))
+        {
             eprintln!("[sample pack] the Mango Pack was not made: {e}");
         }
         app.startup_project();
@@ -2063,7 +2448,9 @@ pub(crate) fn run_from(mut builder: winit::event_loop::EventLoopBuilder<()>, pat
     };
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     stop_signal::install();
-    event_loop.run_app(&mut shell).unwrap_or_else(|e| fatal("the event loop stopped", e.to_string()));
+    event_loop
+        .run_app(&mut shell)
+        .unwrap_or_else(|e| fatal("the event loop stopped", e.to_string()));
     // After a contained plugin crash the process ends here, before plugin files are unloaded (a stopped plugin's code
     // must not run again).
     if os_host::guard::tripped() {

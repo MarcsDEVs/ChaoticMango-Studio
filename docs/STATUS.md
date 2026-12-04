@@ -95,8 +95,10 @@ Updated 2026-12-04
   ticks on feeder threads and the C ABI callback is zero-allocation.
 
 ### M7 — product
-- Chaotic Mango identity strings/window title, full parameter browser integration across all
-  instrument UIs, project save/load checks for Zyn/Spectral/Lemon SoundFont.
+- Chaotic Mango identity: About page and About menu now say Chaotic Mango; the window title,
+  app icon and the remaining Mango-only strings still need the new identity assets. Full
+  parameter browser integration across all instrument UIs and project save/load checks for
+  Zyn/Spectral/Lemon SoundFont remain queued.
 
 ### NES/Famicom synths (queued)
 

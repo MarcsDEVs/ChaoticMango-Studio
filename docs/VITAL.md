@@ -100,9 +100,10 @@ frames, so a 256-frame block works. The full JSON state (`saveToJson`/`loadFromJ
   filters, envelopes, LFOs, effects, modulation, voice and an All page; edits use a fixed-size queue.
   The All page is a searchable browser over all 772 controls. Edits are mirrored into a persistent
   `vital-overrides` JSON map and replayed after the saved state on load.
-- `Vital` is in the app's built-in list and bundle list (the crate stays `mango-spectral` for
-  project compatibility; `OLD_NAMES` maps the former `Mango Spectral` name). The debug app is now
-  `338,721,864` bytes; `libmango_spectral.so` is ~40.2 MB.
+- The headless wrapper is **no longer registered as the built-in Vital**. The canonical plugin is
+  the external real VST3 **Mango Spectral**; `OLD_NAMES` maps a project's former `Vital` /
+  `Mango Spectral` entry to it. The wrapper crate stays for offline fallback and tests. The debug
+  app was `338,721,864` bytes; `libmango_spectral.so` is ~40.2 MB.
 
 ## Integration plan
 

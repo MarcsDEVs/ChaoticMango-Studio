@@ -18,8 +18,8 @@ pub const PROG_ID: &str = "MangoStudio.Project";
 /// The extension it registers.
 pub const EXT: &str = ".flp";
 /// The type's description and the open verb's name (spec).
-const DESCRIPTION: &str = "Mango Studio project";
-const FRIENDLY_NAME: &str = "Mango Studio";
+const DESCRIPTION: &str = "Chaotic Mango Studio project";
+const FRIENDLY_NAME: &str = "Chaotic Mango Studio";
 /// The per-user classes, where every write goes (`Root::Classes`).
 const CLASSES: &str = r"Software\Classes";
 /// Windows' "Open with ▸ Always" choice for `.flp` (`Root::User`), value `ProgId`.
@@ -540,7 +540,7 @@ mod tests {
                     key: PROG_ID.into(),
                     name: "Previous"
                 },
-                set(PROG_ID, "", "Mango Studio project"),
+                set(PROG_ID, "", "Chaotic Mango Studio project"),
                 set(
                     r"MangoStudio.Project\DefaultIcon",
                     "",
@@ -549,7 +549,7 @@ mod tests {
                 set(
                     r"MangoStudio.Project\shell\open",
                     "FriendlyAppName",
-                    "Mango Studio"
+                    "Chaotic Mango Studio"
                 ),
                 set(
                     r"MangoStudio.Project\shell\open\command",

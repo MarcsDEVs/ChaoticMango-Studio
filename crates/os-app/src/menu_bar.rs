@@ -123,7 +123,7 @@ fn with_submenu(mtm: MainThreadMarker, menu: Retained<NSMenu>) -> Retained<NSMen
 /// (which asks about unsaved changes, see `macos::hook_app`). These keep their usual key equivalents.
 fn app_menu(mtm: MainThreadMarker, target: &Target) -> Retained<NSMenu> {
     let app = NSApplication::sharedApplication(mtm);
-    let menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), ns_string!("Mango Studio"));
+    let menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), ns_string!("Chaotic Mango Studio"));
     menu.setAutoenablesItems(false);
     let add =
         |title: &NSString, action: Option<Sel>, key: &NSString, mods: NSEventModifierFlags| {

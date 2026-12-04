@@ -870,7 +870,7 @@ mod win {
             wc.hInstance = inst;
             wc.lpszClassName = class.as_ptr();
             RegisterClassW(&wc);
-            let title = wide("Mango Studio");
+            let title = wide("Chaotic Mango Studio");
             // Layered (per-pixel alpha) and transparent to the mouse; above every window that is not topmost too; a
             // tool window takes no taskbar button; never activated, so the main window gets the focus as before.
             let hwnd = CreateWindowExW(
@@ -1119,7 +1119,7 @@ mod x11 {
             win,
             AtomEnum::WM_NAME,
             AtomEnum::STRING,
-            b"Mango Studio",
+            b"Chaotic Mango Studio",
         );
         let _ = c.change_property8(
             PropMode::REPLACE,
